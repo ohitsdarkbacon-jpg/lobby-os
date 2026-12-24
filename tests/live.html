@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lobby on a pretend computer</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script><script src="pretend.js"></script></head>
+<body>Loading
+<script>
+/* The real interface talking to the real core.py. Only the commands at the very bottom are pretend. */
+python().then(async py => {
+  window.PY = py;
+  window.LOBBY_EMIT = (name, data) => setTimeout(() => window.lobby?.event(name, JSON.parse(data)), 0);
+  py.runPython(`
+import json, js
+from pathlib import Path
+from pyodide.ffi import create_once_callable
+from fake import FakeSystem, furnish, write, exe
+from lobby.core import Core
+s = furnish(FakeSystem())
+def installer(cmd):
+    p = next((c for c in cmd if c.startswith("--setenv=WINEPREFIX=")), None)
+    if p and "--wait" in cmd:
+        write(Path(p.split("=", 2)[2]) / "drive_c/Program Files/Sky Runner/SkyRunner.exe", exe("Sky Runner", size=900000))
+s.on("umu-run", installer)
+write(s.home / "Downloads/Sky.Runner_v1.2_setup.exe", exe())
+write(s.home / "Documents/notes.txt", "hello")
+core = Core(s, emit=lambda n, d: js.LOBBY_EMIT(n, json.dumps(d)), background=lambda fn: js.setTimeout(create_once_callable(fn), 200))
+fronts = []
+core.api.update({"shell.front": lambda front: fronts.append(front), "win.use": lambda id: None, "win.close": lambda id: None})
+def ask(text):
+    m = json.loads(text)
+    return json.dumps(core.call(m["name"], m.get("args")))
+`);
+  const ask = py.globals.get('ask');
+  window.LOBBY_CALL = async m => ask(m);
+  const ui = '/system_files/usr/share/lobby/ui/';
+  const doc = new DOMParser().parseFromString(await (await fetch(ui + 'index.html')).text(), 'text/html'), base = document.createElement('base');
+  base.href = ui; document.head.append(base, ...doc.head.querySelectorAll('link'));
+  const scripts = [...doc.querySelectorAll('script')]; scripts.forEach(s => s.remove());
+  document.body.innerHTML = doc.body.innerHTML;
+  for (const s of scripts) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = s.getAttribute('src'); e.onload = ok; e.onerror = no; document.body.append(e); });
+});
+</script></body></html>

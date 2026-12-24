@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lobby tests</title><meta name="viewport" content="width=device-width">
+<style>body{font:15px/1.5 system-ui;margin:24px;max-width:1000px}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script><script src="pretend.js"></script></head>
+<body><h1 id="sum">Loading</h1><pre id="out"></pre>
+<script>
+python(t => { document.getElementById('sum').textContent = t; }).then(py => {
+  const text = py.runPython(`
+import io, unittest, test_lobby
+out = io.StringIO()
+r = unittest.TextTestRunner(stream=out, verbosity=2).run(unittest.defaultTestLoader.loadTestsFromModule(test_lobby))
+f"{r.testsRun} tests, {len(r.failures) + len(r.errors)} problems\\n" + out.getvalue()`);
+  const [first, ...rest] = text.split('\n');
+  document.getElementById('sum').textContent = first; document.getElementById('out').textContent = rest.join('\n');
+}).catch(e => { document.getElementById('sum').textContent = 'Could not run'; document.getElementById('out').textContent = e; });
+</script></body></html>
