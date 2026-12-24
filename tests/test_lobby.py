@@ -377,6 +377,15 @@ class SettingsCase(Case):
         Core(self.s).begin()
         self.assertFalse(self.s.ran("output.eDP-1.mode"))
 
+    def test_first_login_stops_what_bazzite_starts_by_itself(self):
+        steam = write(self.s.home / ".config/autostart/steam.desktop", b"x")
+        other = write(self.s.home / ".config/autostart/discord.desktop", b"x")
+        self.c.begin()
+        self.assertEqual((steam.exists(), other.exists()), (False, True))
+        write(steam, b"x")                                     # switched on again by the player: stays
+        Core(self.s).begin()
+        self.assertTrue(steam.exists())
+
     def test_updates_storage_power(self):
         self.assertEqual(self.ok("update.status"), {"version": "45.1", "waiting": True, "undo": True})
         self.assertEqual(self.ok("storage"), {"size": 512000000000, "free": 214000000000})
