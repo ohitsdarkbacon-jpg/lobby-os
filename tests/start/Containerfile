@@ -1,0 +1,5 @@
+# The finished system, plus a pretend player and a pretend game. Only for the test start. It is never published.
+ARG IMAGE
+FROM ${IMAGE}
+COPY . /usr/lib/lobby-test/
+RUN bash /usr/lib/lobby-test/prepare.sh

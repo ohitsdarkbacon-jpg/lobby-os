@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Pretend Game
+Comment=Only for the test start
+Exec=python3 /usr/lib/lobby-test/game.py
+Icon=applications-games
+Categories=Game;
