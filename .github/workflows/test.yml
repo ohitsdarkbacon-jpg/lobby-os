@@ -1,0 +1,80 @@
+# Starts the finished system on a pretend PC, uses it, and puts the pictures on the "test-pictures" branch.
+name: Test start
+on:
+  workflow_run:
+    workflows: [Build Lobby OS]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ['tests/start/**', '.github/workflows/test.yml']
+  workflow_dispatch:
+    inputs:
+      image:
+        description: Which one?
+        type: choice
+        default: lobby-os-nvidia
+        options: [lobby-os-nvidia, lobby-os]
+
+concurrency:
+  group: test-start
+  cancel-in-progress: true
+
+jobs:
+  start:
+    name: Start it on a pretend PC
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      NAME: ${{ inputs.image || 'lobby-os-nvidia' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Look for typing mistakes
+        run: python3 -m py_compile tests/start/*.py && bash -n tests/start/prepare.sh
+
+      - name: Make room
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+        with:
+          remove-codeql: true
+
+      - name: Get the pretend PC ready
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends qemu-system-x86 ovmf
+          df -h /
+
+      - name: Put the system on a disk
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$NAME:latest"
+          sudo podman build --pull=newer --build-arg IMAGE="$image" --tag localhost/lobby-test:latest tests/start
+          mkdir disk
+          printf '[[customizations.filesystem]]\nmountpoint = "/"\nminsize = "40 GiB"\n' > disk.toml
+          sudo podman run --rm --privileged --pull=newer --security-opt label=type:unconfined_t \
+            -v "$PWD/disk.toml:/config.toml:ro" -v "$PWD/disk:/output" -v /var/lib/containers/storage:/var/lib/containers/storage \
+            quay.io/centos-bootc/bootc-image-builder:latest --type raw --rootfs btrfs --use-librepo=True localhost/lobby-test:latest
+          sudo chown -R "$(id -u):$(id -g)" disk
+          find disk -type f -exec ls -lsh {} +
+          df -h /
+
+      - name: Start it, use it, take pictures
+        run: python3 tests/start/drive.py "$(find disk -name '*.raw' -print -quit)" pictures
+
+      - name: Show the pictures
+        if: ${{ !cancelled() }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd pictures
+          git init -q -b test-pictures
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Test start of $NAME"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" test-pictures

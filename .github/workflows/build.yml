@@ -2,7 +2,7 @@ name: Build Lobby OS
 on:
   push:
     branches: [main]
-    paths-ignore: ['**/README.md']
+    paths-ignore: ['**/README.md', 'tests/start/**', '.github/workflows/test.yml']
   pull_request:
     branches: [main]
   schedule:
