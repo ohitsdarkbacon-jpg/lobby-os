@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lobby OS prototype</title>
+<meta name="claude:search" content="A clickable prototype of Lobby OS, a gaming operating system with one simple screen. Pick a game and press Play, install a downloaded game, browse apps and files, type to find anything, or open the quick panel for performance, sound, Wi-Fi and power. Full-screen illustrated game art with large white lettering. Also: console-style launcher, game shell, SteamOS-like home screen, big picture mode.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<div id="art" aria-hidden="true"></div>
+<div id="shade"></div><div id="top-shade"></div>
+
+<main id="home">
+  <header>
+    <nav id="tabs" aria-label="Lobby">
+      <button data-act="tab" data-v="games">Games</button><button data-act="tab" data-v="apps">Apps</button><button data-act="tab" data-v="files">Files</button>
+    </nav>
+    <button class="bar" data-act="find" id="b-find">Find <kbd>type</kbd></button>
+    <button class="bar" data-act="panel" id="b-panel" aria-label="Quick panel"><b><span>Quick p</span><span class="s">P</span>anel</b> <kbd>Tab</kbd></button>
+    <div id="battery"></div><div id="clock"></div>
+  </header>
+  <section id="v-games">
+    <div id="strip"></div>
+    <div class="now"><h1 id="name"></h1><p id="meta"></p><div id="go"></div></div>
+    <div id="row" role="group" aria-label="Your games"></div>
+    <p class="note" id="note" hidden>Prototype. The games, files and networks are made-up samples.</p>
+  </section>
+  <section id="v-apps" class="page" hidden></section>
+  <section id="v-files" class="page" hidden></section>
+</main>
+
+<section id="game" hidden>
+  <canvas id="cv" aria-label="Sample game. Press Space to jump."></canvas>
+  <div id="hud"><div id="score">0</div><div id="fps" class="bar"></div><button class="bar" data-act="panel">Pause <kbd>Esc</kbd></button></div>
+  <div id="msg"></div>
+</section>
+<section id="wait" hidden><p id="wait-t" role="status"></p></section>
+
+<section id="find" class="veil" role="dialog" aria-modal="true" aria-label="Find" hidden>
+  <div><input id="q" autocomplete="off" spellcheck="false" placeholder="Try “my game is laggy”" aria-label="Find a game, app or setting"><ul id="hits"></ul></div>
+</section>
+<section id="panel" class="veil" role="dialog" aria-modal="true" aria-label="Quick panel" hidden><div id="panel-in"></div></section>
+<section id="ask" class="veil" role="dialog" aria-modal="true" aria-labelledby="ask-t" hidden><form id="ask-in"></form></section>
+<div id="osk" hidden></div>
+<div id="toasts" role="status"></div>
+<section id="off" hidden><button id="on"></button></section>
+<div id="dim"></div>
+
+<script src="art.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
