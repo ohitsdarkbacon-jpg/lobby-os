@@ -15,7 +15,8 @@ You need a free GitHub account, and a separate drive (an external SSD of 120 GB 
 1. On github.com, make a new **public** repository. Leave it empty.
 2. Choose "uploading an existing file", drag in everything from this folder, and press Commit. Check that `.github` came along. The build does not start without it.
 3. Open the **Actions** tab. "Build Lobby OS" starts by itself. If it turns red, open it: the last lines say what went wrong.
-4. When it is green, open your profile, then **Packages**, then `lobby-os-nvidia`, then Package settings, and change its visibility to **Public**. Your computer cannot download it otherwise. GitHub does not let you make it private again.
+4. When it is green, the finished system is under **Packages** on your profile. It is public, like the repository, and GitHub does not let you make it private again. Your computer needs that to download it.
+5. After every build, "Test start" starts the system on a pretend PC and uses it. The pictures are on the branch `test-pictures`.
 
 `lobby-os-nvidia` is for NVIDIA cards from the GTX 16 and RTX series on. `lobby-os` is for AMD and Intel.
 
@@ -89,5 +90,6 @@ What only you can do:
 | `system_files/usr/share/lobby/ui/` | The interface. Open `index.html` through a web server for a demo with sample data |
 | `system_files/usr/libexec/lobby/session` | Starts Lobby in place of KDE's desktop |
 | `tests/` | Run in every build, and in a browser through `tests/serve.ps1` |
+| `tests/start/` | Starts the finished system on a pretend PC (QEMU) after every build |
 
 The first things to check on a real computer, because no test here can: the Lobby window appears as the desktop, opens over a full-screen game, and goes away again; a real controller; freezing and resuming a real game; and installers that end in `.msi`.
