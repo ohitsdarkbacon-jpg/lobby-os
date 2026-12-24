@@ -20,7 +20,8 @@ if [[ -f /usr/lib/systemd/system/nvidia-powerd.service ]]; then
     systemctl enable nvidia-powerd.service
 fi
 # Lobby starts Steam when a game needs it, on the fast graphics card. It should not already sit in the background.
-rm -f /etc/xdg/autostart/steam.desktop
+# Bazzite's own welcome window would cover Lobby's. New accounts get both from /etc/skel.
+rm -f /etc/xdg/autostart/steam.desktop /etc/skel/.config/autostart/{steam,bazzite-portal}.desktop
 # Window manager: no blur, short animations, and frames shown the moment they are ready
 kwriteconfig6 --file /etc/xdg/kwinrc --group Compositing --key AllowTearing true
 kwriteconfig6 --file /etc/xdg/kwinrc --group Plugins --key blurEnabled false
