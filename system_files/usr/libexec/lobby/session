@@ -1,0 +1,20 @@
+#!/bin/bash
+# Starts Lobby in place of KDE's own desktop. If Lobby is switched off, or stops three times
+# within a minute, the normal KDE desktop starts, so there is always a way in.
+config="${XDG_CONFIG_HOME:-$HOME/.config}/lobby"
+tries=0
+began=$SECONDS
+
+while [[ ! -e "$config/classic" ]] && (( tries < 3 )); do
+    PYTHONPATH=/usr/lib/lobby python3 -m lobby
+    code=$?
+    (( code == 0 )) && exit 0
+    (( code == 64 )) && break
+    if (( SECONDS - began > 60 )); then
+        tries=0
+        began=$SECONDS
+    fi
+    tries=$(( tries + 1 ))
+    sleep 1
+done
+exec plasmashell --no-respawn
