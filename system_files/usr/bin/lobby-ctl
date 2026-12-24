@@ -1,0 +1,27 @@
+#!/bin/bash
+# lobby-ctl guide | find | home   open that part of Lobby
+# lobby-ctl open FILE             install a downloaded game or app
+# lobby-ctl lobby | classic       switch between Lobby and the classic KDE desktop
+config="${XDG_CONFIG_HOME:-$HOME/.config}/lobby"
+ask() { busctl --user call org.lobby.Shell /org/lobby/Shell org.lobby.Shell Do ss "$1" "$2"; }
+
+case "${1:-guide}" in
+    guide | find | home) ask "${1:-guide}" "" ;;
+    open)
+        file="$(realpath -- "${2:?which file?}")"
+        ask open "$file" 2>/dev/null || PROTONPATH=GE-Proton exec umu-run "$file"
+        ;;
+    lobby)
+        rm -f "$config/classic"
+        systemctl --user restart plasma-plasmashell.service
+        ;;
+    classic)
+        mkdir -p "$config"
+        touch "$config/classic"
+        systemctl --user restart plasma-plasmashell.service
+        ;;
+    *)
+        sed -n '2,4s/^# //p' "$0"
+        exit 2
+        ;;
+esac
