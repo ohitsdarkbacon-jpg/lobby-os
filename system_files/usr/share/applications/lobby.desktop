@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Back to Lobby
+Comment=Leave the classic desktop
+Exec=/usr/bin/lobby-ctl lobby
+Icon=applications-games
+Categories=System;

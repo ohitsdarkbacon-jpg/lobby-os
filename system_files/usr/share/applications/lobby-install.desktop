@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install with Lobby
+Exec=/usr/bin/lobby-ctl open %f
+Icon=applications-games
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-msdownload;application/x-msi;application/vnd.appimage;
