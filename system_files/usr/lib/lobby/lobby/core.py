@@ -102,6 +102,8 @@ class Core:
         if not self.prefs.get("tuned"):
             self.prefs["tuned"] = True
             self.save()
+            for name in ("steam", "bazzite-portal"):       # an account made in Bazzite starts these at every login
+                (self.sys.home / f".config/autostart/{name}.desktop").unlink(missing_ok=True)
             for text in self.settings.fastest():
                 self.notify("Lobby", "Your screen is faster now", text)
 
