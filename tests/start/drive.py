@@ -24,7 +24,7 @@ echo "player $([ -S /run/user/$(id -u gamer)/bus ] && echo in || echo out)"
 echo "Lobby $({AS_PLAYER} busctl --user status org.lobby.Shell >/dev/null 2>&1 && echo up || echo down)"
 echo "KDE desktop $(pgrep -x plasmashell >/dev/null && echo up || echo down)" """
 LOBBY_UP = "busctl --user status org.lobby.Shell >/dev/null"
-checks, pictures = [], []
+checks, pictures, facts = [], [], []
 
 
 def say(text):
@@ -182,10 +182,15 @@ def wait_for_lobby(pc, inside):
 
 def play(pc, inside):
     """What a player does in the first minutes."""
-    time.sleep(20)
+    up = time.time()
+    gone = inside.until("! pgrep -x ksplashqml >/dev/null", 60)
+    took = round(time.time() - up)
+    check("The loading screen makes way for Lobby", gone and took < 20, f"{took} seconds")
+    time.sleep(3)
+    pc.picture("first-look", "The very first thing you see")
+    time.sleep(15)
     check("Lobby stays up", inside.works(LOBBY_UP))
     check("The normal KDE desktop is not running", not inside.works("pgrep -x plasmashell"))
-    pc.picture("first-look", "The very first thing you see")
 
     pc.press("esc", wait=2)
     keys = inside.works('grep -q \'"welcome": true\' ~/.config/lobby/settings.json')
@@ -194,7 +199,12 @@ def play(pc, inside):
         pc.click(.5, .12)
         pc.press("esc", wait=2)
     pc.picture("home", "Home")
-    say(f"Lobby on its home screen uses {inside.cpu()}% of one core")
+    facts.append(f"On its home screen Lobby uses {inside.cpu()}% of one processor core")
+    for tab, x in (("apps", 198), ("files", 275), ("games", 108)):
+        pc.click(x / 1920, 44 / 1080)
+        time.sleep(3)
+        if tab != "games":
+            pc.picture(tab, f"{tab.title()}, opened with the mouse")
 
     pc.write("pret")
     time.sleep(2)
@@ -257,7 +267,7 @@ def logs(inside):
             echo; echo "--- memory"; free -m; echo; echo "--- busiest"; ps aux --sort=-%mem | head -n 25
             echo; echo "--- start-up time"; systemd-analyze; systemd-analyze blame --no-pager | head -n 20
             echo; echo "--- starts by itself"; ls /etc/xdg/autostart ~gamer/.config/autostart
-            echo; echo "--- screens"; {user} env WAYLAND_DISPLAY=wayland-0 kscreen-doctor -o
+            echo; echo "--- screens"; {user} systemd-run --user --pipe --wait --quiet kscreen-doctor -o
             echo; echo "--- Lobby"; {user} systemctl --user status plasma-plasmashell.service --no-pager -n 0; cat ~gamer/.config/lobby/settings.json
             echo; echo "--- bootc"; bootc status""",
     }.items():
@@ -268,7 +278,7 @@ def logs(inside):
 def report():
     good = checks and all(ok for _, ok, _ in checks)
     lines = ["# Test start", "", f"{time.strftime('%Y-%m-%d %H:%M')} UTC. {'Everything worked.' if good else 'Something did not work.'}", "",
-             *[f"- {'✅' if ok else '❌'} {name}{f' ({detail})' if detail else ''}" for name, ok, detail in checks], ""]
+             *[f"- {'✅' if ok else '❌'} {name}{f' ({detail})' if detail else ''}" for name, ok, detail in checks], "", *facts, ""]
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write("\n".join(lines))
