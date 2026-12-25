@@ -38,6 +38,7 @@ export async function walk() {
   await check('and Resume is ready to be pressed', () => document.activeElement.textContent === 'Resume');
   await press('Home');
   await check('Home pauses the game', () => log(['freeze', 'sky-runner']) !== '' && $('meta').textContent.startsWith('Paused'));
+  await check('and one press of Enter would resume it', () => document.activeElement.textContent === 'Resume');
   await press('Resume');
   await check('Resume continues it and steps aside', () => log(['thaw', 'sky-runner']) !== '' && py('bool(fronts) and fronts[-1] is False'));
   lobby.event('summon', {what: 'guide', over: true});
@@ -46,6 +47,16 @@ export async function walk() {
   py('s.say("systemctl --user list-units", "")');
   await check('Quit stops it', () => log(['stop', 'lobby-game-windows-sky-runner']) !== '' && $('panel').hidden);
   lobby.event('windows', []); lobby.event('games'); await wait(150);
+  await check('and Play is ready again', () => document.activeElement.textContent === 'Play');
+
+  lobby.event('windows', [{id: 'w2', name: 'Firefox', app: 'org.mozilla.firefox', active: true, normal: true}]);
+  lobby.event('summon', {what: 'guide', over: true});
+  await check('the panel over an app starts on Home', () => document.activeElement.textContent === 'Home');
+  await press('Home');
+  await check('Home leaves the app and shows Lobby', () => $('panel').hidden && !document.body.classList.contains('over'));
+  document.activeElement.blur(); await key('Enter');
+  await check('Enter with nothing chosen picks the game', () => document.activeElement.matches('.tile[aria-current=true]'));
+  lobby.event('windows', []); await wait(80);
 
   await press('Options');
   await press('Fps boost');
