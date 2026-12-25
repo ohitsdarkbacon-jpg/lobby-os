@@ -75,6 +75,12 @@ class Outside:
         pictures.append((file, about))
         say(f"picture {file}")
 
+    def look(self):
+        """The screen right now, thinned out, to compare with later."""
+        file = (WORK / "look.ppm").resolve()
+        self.ask("screendump", filename=str(file), format="ppm")
+        return file.read_bytes()[::997]
+
     def press(self, *keys, wait=.3):
         self.ask("send-key", keys=[{"type": "qcode", "data": k} for k in keys], **{"hold-time": 90})
         time.sleep(.12 + wait)
@@ -145,6 +151,11 @@ class Inside:
             return int(age), json.loads(note)
         except ValueError:
             return None, {}
+
+
+def same(a, b):
+    """Whether two looks at the screen show the same thing, give or take a clock."""
+    return len(a) == len(b) and sum(abs(x - y) < 8 for x, y in zip(a, b)) > .95 * len(a)
 
 
 def switch_on():
@@ -242,6 +253,7 @@ def play(pc, inside):
     pc.press("ret", wait=5)
     check("Quit game closes it", not inside.works(GAME_UP))
     pc.picture("after-quit", "Home again after quitting the game")
+    home = pc.look()
     inside.run("systemctl --user thaw $(systemctl --user list-units --no-legend --plain 'lobby-game-*' | cut -d' ' -f1); pkill -9 -f lobby-test/[g]ame.py")
     time.sleep(3)
 
@@ -256,9 +268,25 @@ def play(pc, inside):
         pc.picture("browser", "Firefox, opened from Lobby")
         pc.press("meta_l", "q", wait=4)
         pc.picture("panel-over-app", "Windows + Q over an app")
-        pc.press("esc", wait=2)
-        pc.press("meta_l", "h", wait=4)
-        pc.picture("home-over-app", "Windows + H over an app")
+        pc.press("ret", wait=4)
+        check("The panel's Home button leaves an app", same(home, pc.look()))
+        pc.press("meta_l", wait=4)
+        app = pc.look()
+        pc.press("meta_l", wait=4)
+        pc.picture("home-over-app", "The Windows key goes home from an app")
+        check("The Windows key switches between Lobby and an app", not same(home, app) and same(home, pc.look()))
+
+        inside.run("rm -f $XDG_RUNTIME_DIR/pretend-game.json")
+        pc.press("ret", wait=1)
+        running = inside.until("[ -s $XDG_RUNTIME_DIR/pretend-game.json ]", 30)
+        time.sleep(6)
+        pc.press("meta_l", wait=5)
+        age, note = inside.game()
+        check("The Windows key does nothing during a game", running and age is not None and age < 4 and note.get("keys"), f"{note}")
+        pc.press("meta_l", "q", wait=3)
+        pc.press("down", wait=.5)
+        pc.press("ret", wait=5)
+        check("After a game you are home, not in the app behind it", not inside.works(GAME_UP) and same(home, pc.look()))
         inside.run("flatpak kill org.mozilla.firefox")
         time.sleep(4)
     else:
@@ -278,6 +306,10 @@ def play(pc, inside):
     check("The classic desktop opens", inside.until("pgrep -x plasmashell", 40))
     time.sleep(20)
     pc.picture("classic", "The normal KDE desktop, the way out if Lobby fails")
+    before = pc.look()
+    pc.press("meta_l", wait=4)
+    check("There, the Windows key opens the start menu", not same(before, pc.look()))
+    pc.picture("classic-menu", "The Windows key opens the start menu there")
     inside.run("lobby-ctl lobby", wait=60)
     check("Back from the classic desktop to Lobby", inside.until(LOBBY_UP, 40))
     time.sleep(8)
