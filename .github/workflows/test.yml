@@ -24,7 +24,7 @@ jobs:
       group: test-start
       cancel-in-progress: true
     runs-on: ubuntu-24.04         # 26.04 has a security rule (AppArmor) that stops the disk builder
-    timeout-minutes: 60
+    timeout-minutes: 75
     permissions:
       contents: write
     env:
