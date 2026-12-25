@@ -23,7 +23,7 @@ write(s.home / "Downloads/Sky.Runner_v1.2_setup.exe", exe())
 write(s.home / "Documents/notes.txt", "hello")
 core = Core(s, emit=lambda n, d: js.LOBBY_EMIT(n, json.dumps(d)), background=lambda fn: js.setTimeout(create_once_callable(fn), 200))
 fronts = []
-core.api.update({"shell.front": lambda front: fronts.append(front), "win.use": lambda id: None, "win.close": lambda id: None})
+core.api.update({"shell.ready": lambda: None, "shell.front": lambda front: fronts.append(front), "win.use": lambda id: None, "win.close": lambda id: None})
 def ask(text):
     m = json.loads(text)
     return json.dumps(core.call(m["name"], m.get("args")))

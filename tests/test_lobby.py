@@ -48,7 +48,7 @@ class Library(Case):
     def test_other_stores_and_apps(self):
         self.assertIn("Hades", self.games())
         apps = [a["name"] for a in self.ok("state")["apps"]]
-        self.assertEqual(apps, ["Dolphin", "Firefox", "Steam"])
+        self.assertEqual(apps, ["Dolphin", "Firefox", "Steam", "Steam Big Picture Mode"])
         self.assertEqual(Core(self.s, lang="zh_CN").apps.get("org.kde.dolphin")["name"], "文件")
 
     def test_no_steam_at_all(self):
@@ -347,7 +347,9 @@ class SettingsCase(Case):
     def test_status(self):
         s = self.ok("status")
         self.assertEqual((s["vol"], s["bri"], s["bt"], s["battery"]), (40, 75, True, {"pct": 84, "charging": True}))
-        self.assertEqual(s["wifi"], {"on": True, "name": "My:Home", "wired": False})
+        self.assertEqual(s["wifi"], {"on": True, "name": "My:Home", "wired": False, "here": True})
+        self.s.say("nmcli -t -f TYPE,STATE,CONNECTION", "ethernet:connected:Wired connection 1\nloopback:connected (externally):lo\n")
+        self.assertEqual(self.ok("status")["wifi"], {"on": True, "name": "", "wired": True, "here": False})
 
     def test_wifi(self):
         l = self.ok("wifi.list")

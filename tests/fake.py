@@ -81,6 +81,7 @@ def furnish(s):
     apps = s.root / "usr/share/applications"
     write(apps / "org.kde.dolphin.desktop", desktop("Dolphin", "Name[zh_CN]=文件\nKeywords=files;folders;"))
     write(apps / "steam.desktop", desktop("Steam", cats="Network;Game;"))
+    write(apps / "bazzite-steam-bpm.desktop", desktop("Steam Big Picture Mode", cats="Network;FileTransfer;Game;"))
     write(apps / "hidden.desktop", desktop("Hidden", "NoDisplay=true"))
     write(apps / "gnome-only.desktop", desktop("Gnome Only", "OnlyShowIn=GNOME;"))
     write(s.root / "var/lib/flatpak/exports/share/applications/org.mozilla.firefox.desktop", desktop("Firefox"))
