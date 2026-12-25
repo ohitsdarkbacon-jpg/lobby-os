@@ -4,7 +4,7 @@ A gaming operating system with one simple screen: Games, Apps, Files. Everything
 
 "Lobby" is a working name. The system underneath is [Bazzite](https://bazzite.gg), a Linux made for gaming that already has NVIDIA drivers, Steam and Proton. Lobby replaces its whole desktop, adds one-press installs for downloaded Windows games, and tunes it for fps.
 
-**Status: never started on a real computer.** The code has only been tested in a browser on a pretend computer. Expect to fix things on the first try, and do not put it on your only computer without a backup.
+**Status: never started on a real computer.** Since 25 December 2026 it starts on a pretend PC after every build, where a pretend game is played on it. Real games, real controllers and real fps are untested. Expect to fix things on the first try, and do not put it on your only computer without a backup.
 
 ## Put it on a computer
 
@@ -54,6 +54,7 @@ After three failed starts in a row, the normal KDE desktop opens instead. From t
 - **Downloaded games:** save them in Downloads. Lobby shows an Install button.
 - **A game does not start:** Options, then "It does not work". Each press tries another way to run it.
 - **Classic desktop:** Quick panel, More, Classic desktop. The app "Back to Lobby" returns.
+- **Web browser:** Firefox installs by itself the first time you are online.
 
 ## Fps
 
