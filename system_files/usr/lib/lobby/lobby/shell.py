@@ -86,7 +86,7 @@ class Shell(Gtk.Application):
         self.view.connect("web-process-terminated", lambda view, why: view.reload())
 
         css = Gtk.CssProvider()
-        css.load_from_string("window { background: transparent; }")
+        css.load_from_string("window { background: transparent; border-radius: 0; }")
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         w = self.window = Gtk.ApplicationWindow(application=self, title="Lobby")
         Layer.init_for_window(w)
@@ -216,6 +216,8 @@ class Shell(Gtk.Application):
             action, arg = params.unpack()
             if action in ("guide", "find", "home"):
                 self.summon(action)
+            elif action == "start":
+                self.windows_key()
             elif action == "open":
                 self.bring(True)
                 self.pool.submit(lambda: self.core.call("files.open", {"path": arg}))
@@ -282,6 +284,15 @@ class Shell(Gtk.Application):
         if over:
             self.bring(True)
         self.emit("summon", {"what": action, "over": over})
+
+    def windows_key(self):
+        """From an app to Lobby and back. During a full-screen game it does nothing, so a wrong press never throws anyone out."""
+        if not self.front:
+            if not self.core.games.fullscreen:
+                self.summon("home")
+        elif not self.core.games.is_paused(self.top):
+            self.emit("away", None)
+            self.bring(False)
 
     def tick(self):
         self.pool.submit(self.core.tick)
