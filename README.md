@@ -49,8 +49,10 @@ After three failed starts in a row, the normal KDE desktop opens instead. From t
 | Find anything | start typing, or Windows + S | Y |
 | Quick panel, also during a game | Tab, or Windows + Q | Guide button |
 | Back to Lobby (pauses the game) | Windows + H | Guide, then Home |
+| From an app to Lobby, and back | Windows | Guide, then Home |
 | Options for a game, app or file | right click | X |
 
+- **The Windows key does nothing during a full-screen game,** so a wrong press never throws you out.
 - **Downloaded games:** save them in Downloads. Lobby shows an Install button.
 - **A game does not start:** Options, then "It does not work". Each press tries another way to run it.
 - **Classic desktop:** Quick panel, More, Classic desktop. The app "Back to Lobby" returns.
