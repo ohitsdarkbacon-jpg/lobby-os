@@ -35,6 +35,7 @@ export async function walk() {
   await check('the wait screen goes away when the game opens', () => $('wait').hidden);
   lobby.event('summon', {what: 'guide', over: true});
   await check('the panel opens over the game', () => !$('panel').hidden && $('panel').innerText.includes('Quit game') && document.body.classList.contains('over'));
+  await check('and Resume is ready to be pressed', () => document.activeElement.textContent === 'Resume');
   await press('Home');
   await check('Home pauses the game', () => log(['freeze', 'sky-runner']) !== '' && $('meta').textContent.startsWith('Paused'));
   await press('Resume');
@@ -86,7 +87,10 @@ export async function walk() {
   await check('a file is copied there', () => py('(s.home / "Class/notes.txt").is_file()') === true && $('v-files').innerText.includes('notes.txt'));
 
   await press('Apps');
-  await check('apps show', () => see('Dolphin') && see('Firefox') && see('Get more'));
+  await check('apps show, without the tools', () => see('Firefox') && see('Get more') && !see('Dolphin'));
+  await press('System tools');
+  await check('and the tools when asked', () => see('Dolphin') && see('Firefox'));
+  await press('Hide system tools');
   await press('Firefox');
   await check('an app opens', () => log(['org.mozilla.firefox']) !== '');
 

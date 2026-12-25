@@ -35,7 +35,7 @@ class FakeSystem(System):
         """Do something real when a command contains this word, such as creating the files an installer would."""
         self.hooks.append((word, fn))
 
-    def run(self, *cmd, timeout=15):
+    def run(self, *cmd, timeout=15, quiet=False):
         cmd = [str(c) for c in cmd]
         self.log.append(" ".join(cmd))
         for word, fn in self.hooks:
@@ -84,7 +84,9 @@ def furnish(s):
     write(apps / "bazzite-steam-bpm.desktop", desktop("Steam Big Picture Mode", cats="Network;FileTransfer;Game;"))
     write(apps / "hidden.desktop", desktop("Hidden", "NoDisplay=true"))
     write(apps / "gnome-only.desktop", desktop("Gnome Only", "OnlyShowIn=GNOME;"))
-    write(s.root / "var/lib/flatpak/exports/share/applications/org.mozilla.firefox.desktop", desktop("Firefox"))
+    write(s.root / "var/lib/flatpak/exports/share/applications/org.mozilla.firefox.desktop", desktop("Firefox", cats="Network;WebBrowser;"))
+    write(s.root / "var/lib/flatpak/exports/share/applications/net.tux-kart.Kart.desktop", desktop("Tux Kart", cats="Game;"))
+    write(apps / "lobby.desktop", desktop("Back to Lobby", cats="System;"))
     write(s.home / ".local/share/applications/Hades.desktop", desktop("Hades", cats="Game;"))
     write(s.root / "sys/class/drm/card0/device/vendor", "0x8086\n")
     write(s.root / "sys/class/drm/card1/device/vendor", "0x10de\n")

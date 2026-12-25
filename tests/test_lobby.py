@@ -47,8 +47,8 @@ class Library(Case):
 
     def test_other_stores_and_apps(self):
         self.assertIn("Hades", self.games())
-        apps = [a["name"] for a in self.ok("state")["apps"]]
-        self.assertEqual(apps, ["Dolphin", "Firefox", "Steam", "Steam Big Picture Mode"])
+        apps = {a["name"]: a["tool"] for a in self.ok("state")["apps"]}
+        self.assertEqual(apps, {"Dolphin": True, "Firefox": False, "Steam": False, "Steam Big Picture Mode": True})
         self.assertEqual(Core(self.s, lang="zh_CN").apps.get("org.kde.dolphin")["name"], "文件")
 
     def test_no_steam_at_all(self):
@@ -180,7 +180,7 @@ class Playing(Case):
         self.s.log.clear()
 
     def up(self, *units):
-        self.s.say("systemctl --user list-units", "\n".join(f"{u}.service loaded active running x" for u in units))
+        self.s.say("systemctl --user list-units", "\n".join(f"{u if u.endswith('.scope') else u + '.service'} loaded active running x" for u in units))
 
     def steam_runs(self, appid=620):
         write(self.s.root / "proc/100/cmdline", f"/steam/reaper\0SteamLaunch\0AppId={appid}\0--\0game")
@@ -274,12 +274,73 @@ class Playing(Case):
         verbs = [c.split()[2] for c in self.s.log if "lobby-game-windows-solo" in c]
         self.assertEqual(verbs, ["thaw", "stop"])
 
+    def test_games_from_other_places_pause_too(self):
+        self.ok("games.play", id="app:Hades")
+        cmd = self.s.ran("gio launch", "Hades.desktop")[0]
+        self.assertTrue(all(w in cmd for w in ("--scope", "--unit=lobby-game-app-hades", "--slice=games.slice", "__NV_PRIME_RENDER_OFFLOAD=1")), cmd)
+        self.up("lobby-game-app-hades.scope")
+        self.c.tick()
+        self.assertTrue(self.games()["Hades"]["running"])
+        self.c.games.below = "window-1"
+        self.ok("games.pause", id="app:Hades")
+        self.assertTrue(self.s.ran("systemctl --user freeze lobby-game-app-hades.scope"))
+        self.assertEqual([self.c.games.is_paused(w) for w in ("window-1", "window-2", None)], [True, False, False])
+        self.c.tick()
+        self.assertFalse(self.c.perf.gaming)                   # a paused game needs no power
+        self.ok("games.play", id="app:Hades")
+        self.assertTrue(self.s.ran("systemctl --user thaw lobby-game-app-hades.scope"))
+        self.assertFalse(self.c.games.is_paused("window-1"))
+        self.c.games.since["app:Hades"] -= 90
+        self.up()
+        self.c.tick()
+        g = self.games()["Hades"]
+        self.assertEqual((g["running"], g["minutes"]), (False, 2))
+        self.assertEqual(Core(self.s).prefs["played"], {"Hades": 90})
+
+    def test_flatpak_games(self):
+        self.ok("games.play", id="app:net.tux-kart.Kart")
+        unit = "app-flatpak-net.tux\\x2dkart.Kart-1234.scope"
+        self.up(unit, "app-flatpak-org.mozilla.firefox-99.scope")
+        self.c.tick()
+        self.assertEqual(self.c.games.running(), {"app:net.tux-kart.Kart": [unit]})
+        self.assertTrue(self.s.ran("set-property", unit, "CPUWeight=1000"))
+        self.assertTrue(self.s.ran("set-property", "app.slice CPUWeight=1000"))
+        self.assertFalse(self.s.ran("set-property", "firefox"))
+        self.s.log.clear()
+        self.c.tick()
+        self.assertFalse(self.s.ran("set-property"))           # once is enough
+        self.ok("games.quit", id="app:net.tux-kart.Kart")
+        self.assertTrue(self.s.ran("systemctl --user stop", unit))
+
+    def test_a_shortcut_that_hands_over_keeps_full_power(self):
+        self.ok("games.play", id="app:Hades")
+        self.up("lobby-game-app-hades.scope")
+        self.c.tick()
+        self.up()                                              # Heroic has it now
+        self.c.tick()
+        self.assertTrue(self.c.perf.gaming)
+        self.c.games.outside -= 300
+        self.c.on_windows([{"id": "1", "full": True, "small": False, "active": False}])
+        self.c.tick()
+        self.assertTrue(self.c.perf.gaming)                    # it still fills the screen
+        self.c.on_windows([])
+        self.c.tick()
+        self.assertFalse(self.c.perf.gaming)
+
+    def test_slow_starts_are_not_failures(self):
+        self.ok("games.play", id="steam:620", measure=True)
+        self.c.games.since["steam:620"] -= 60
+        self.c.tick()
+        self.assertNotIn("fps", [n for n, _ in self.events])
+        self.assertTrue(self.c.perf.gaming)
+
     def test_problems_are_plain(self):
         self.assertIn("not running", self.bad("games.pause", id=self.id))
         self.s.say("systemd-run", "x\numu-run: no network", code=1)
         self.assertEqual(self.bad("games.play", id=self.id), "It could not start: umu-run: no network")
         Path(self.c.games.own[self.id]["exe"]).unlink()
         self.assertIn("missing its files", self.bad("games.play", id=self.id))
+        self.assertEqual(self.bad("games.play", id="app:Hades"), "Hades could not start")
         self.assertIn("cannot do", self.bad("format.disk"))
 
     def test_fix_steps_through_and_comes_back(self):
@@ -309,6 +370,19 @@ class AppsAndFiles(Case):
         self.assertEqual(self.last_job()["state"], "failed")
         self.assertIn("part of the system", self.bad("apps.remove", id="org.kde.dolphin"))
         self.ok("apps.remove", id="org.mozilla.firefox")
+
+    def test_gets_a_browser_once(self):
+        def go(online):
+            self.s.say("nmcli networking connectivity", online)
+            c = Core(self.s, background=lambda fn: fn())
+            c.begin()
+            c.tick()
+            return len(self.s.ran("flatpak install", "org.mozilla.firefox"))
+        self.assertEqual(go("full\n"), 0)                      # there already is one
+        (self.s.root / "var/lib/flatpak/exports/share/applications/org.mozilla.firefox.desktop").unlink()
+        self.assertEqual(go("none\n"), 0)
+        self.assertEqual(go("full\n"), 1)
+        self.assertEqual(go("full\n"), 1)                      # not again when the player removes it
 
     def test_files(self):
         home = str(self.s.home)
