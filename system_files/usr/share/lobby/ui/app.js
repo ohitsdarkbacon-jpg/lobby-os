@@ -89,7 +89,7 @@ const ICON_PLAY = '<svg viewBox="0 0 20 22" aria-hidden="true"><path d="M2 1v20l
 function meta(g) {
   if (g.running) return g.paused ? 'Paused right where you left it' : 'Running now';
   if (!g.ready) return 'Still downloading in Steam';
-  const h = g.minutes / 60, time = g.minutes < 1 ? 'Not played yet' : h < 1 ? `${g.minutes} minutes played` : `${h < 10 ? +h.toFixed(1) : Math.round(h)} hours played`;
+  const h = g.minutes / 60, time = g.minutes < 1 ? 'Not played yet' : h < 1 ? `${g.minutes} minute${g.minutes > 1 ? 's' : ''} played` : `${h < 10 ? +h.toFixed(1) : Math.round(h)} hours played`;
   return time + (g.fps ? `, ${g.fps.avg} fps on this PC` : '');
 }
 function paintGames() {
@@ -144,9 +144,11 @@ function waiting(text) {
 const TINT = ['#e2607f', '#c4482f', '#3d6f62', '#2f56c8', '#8f3f6c', '#0d6f80', '#a5342b', '#5b4bb0'];
 const icon = a => `<span aria-hidden="true" style="background:${a.icon && live ? 'none' : TINT[hash(a.name) % TINT.length]}">${a.icon && live ? `<img alt="" src="lobby://ui/icon/${encodeURIComponent(a.icon)}">` : esc([...a.name][0])}</span>`;
 async function paintApps() {
-  const apps = S.apps, box = $('v-apps');
-  const draw = () => keepFocus(box, `<h2>Apps</h2><h3></h3><div class="apps">${apps.map(a => `<button class="app" data-act="app" data-id="${esc(a.id)}">${icon(a)}${esc(a.name)}</button>`).join('')}</div>`
-    + (U.popular?.length ? `<h3>Get more, with one press</h3><div class="apps">${U.popular.map(a => `<button class="app" data-act="get" data-id="${esc(a.id)}" data-name="${esc(a.name)}">${icon({...a, icon: ''})}${esc(a.name)}<small>${esc(a.about)}</small></button>`).join('')}</div>` : ''));
+  const box = $('v-apps'), tools = S.apps.filter(a => a.tool);
+  const grid = l => `<div class="apps">${l.map(a => `<button class="app" data-act="app" data-id="${esc(a.id)}">${icon(a)}${esc(a.name)}</button>`).join('')}</div>`;
+  const draw = () => keepFocus(box, `<h2>Apps</h2><h3></h3>${grid(S.apps.filter(a => !a.tool))}`
+    + (U.popular?.length ? `<h3>Get more, with one press</h3><div class="apps">${U.popular.map(a => `<button class="app" data-act="get" data-id="${esc(a.id)}" data-name="${esc(a.name)}">${icon({...a, icon: ''})}${esc(a.name)}<small>${esc(a.about)}</small></button>`).join('')}</div>` : '')
+    + (tools.length ? `<h3><button class="more" data-act="tools">${U.tools ? 'Hide system tools' : 'System tools'}</button></h3>${U.tools ? grid(tools) : ''}` : ''));
   draw();
   U.popular = await go('apps.popular') || [];
   draw();
@@ -187,7 +189,7 @@ const net = () => Q.wifi.name || (Q.wifi.wired ? 'Cable' : Q.wifi.on || noWifi()
 
 const PAGES = {
   main() {
-    const g = running().find(x => !x.paused) || running()[0], others = S.windows.filter(w => !g || w.name !== g.name);
+    const g = running().find(x => !x.paused) || running()[0], others = S.windows.filter(w => !g || w.name !== g.name && !w.full);
     const fixed = g && g.kind === 'steam' && live ? ' For a game that is already open, start it again.' : '';
     return heading(g ? g.name : 'Quick panel') + (g ? `<div class="two"><button class="big go${U.over || U.away ? '' : ' wide'}" data-act="resume" data-id="${esc(g.id)}">Resume</button>${U.over || U.away ? '<button class="big" data-act="home">Home</button>' : ''}<button class="big wide" data-act="quit" data-id="${esc(g.id)}">Quit game</button></div>` : '')
       + `<div><div class="lab">Performance</div><div class="seg">${['quiet', 'balanced', 'max'].map(p => `<button data-act="power" data-v="${p}" aria-pressed="${p === S.power}">${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</div><p class="hint">${HINT[S.power]}${fixed}</p></div>`
@@ -249,7 +251,7 @@ async function paintPanel(focus) {
   const mine = ++turn, html = await PAGES[U.page.at(-1)]();
   if (mine !== turn || U.layer !== 'panel') return;
   keepFocus($('panel-in'), html);
-  if (focus) $('panel-in').querySelector('.go,.used,[aria-pressed=true],.item,button')?.focus();
+  if (focus) ['.go', '.used', '[aria-pressed=true]', '.item', 'button'].map(s => $('panel-in').querySelector(s)).find(Boolean)?.focus();      /* the likeliest choice */
 }
 function openPanel(page = 'main') {
   if (U.layer === 'find') $('find').hidden = true;
@@ -319,7 +321,7 @@ function openFind(text = '') {
   lock(); $('q').focus(); onQuery();
   if (U.pad) keyboard($('q'));
 }
-const web = q => { closeLayer(); leave(); const u = 'https://duckduckgo.com/?q=' + encodeURIComponent(q); live ? location.assign(u) : toast('In the real OS this opens your browser'); };
+const web = q => { closeLayer(); if (live && !S.apps.some(a => a.browser)) return toast('There is no web browser yet', true, 'Get Firefox under Apps'); leave(); const u = 'https://duckduckgo.com/?q=' + encodeURIComponent(q); live ? location.assign(u) : toast('In the real OS this opens your browser'); };
 
 /* ---- layers, and moving between Lobby and what runs behind it ---- */
 function lock() {
@@ -341,13 +343,13 @@ function closeLayer(stay) {
   else focusHome();
 }
 async function goHome() {
-  const g = running().find(x => !x.paused);
   U.over = false; U.away = false;
   closeLayer(true);
   $('game').hidden = true; if (!live) Runner.show(false);
   setTab('games'); lock();
-  if (g && S.prefs.autopause) { await go('games.pause', {id: g.id}); U.sel = g.id; }
-  reload();
+  await reload();
+  const g = running().find(x => !x.paused);
+  if (g && S.prefs.autopause) { await go('games.pause', {id: g.id}); U.sel = g.id; reload(); }
 }
 function focusHome() { ($('v-' + U.tab).querySelector('[aria-current=true],.app,.line button') || $('go').firstChild)?.focus({preventScroll: true}); }
 function setTab(t) {
@@ -410,7 +412,7 @@ const ACTS = {
   pick: el => el.dataset.id === U.sel ? play(game()) : select(el.dataset.id), play: () => play(game()), options: () => openPanel('options'),
   steam: () => { const s = S.apps.find(a => /^(steam|Steam)$/.test(a.name)); s ? openApp(s.id) : openFind('steam'); },
   install: el => { closeLayer(); go('games.install', {path: el.dataset.path}).then(reload); setTab('games'); }, skip: el => go('downloads.skip', {path: el.dataset.path}).then(reload),
-  app: el => openApp(el.dataset.id), get: el => getApp(el.dataset.id, el.dataset.name),
+  tools: () => { U.tools = !U.tools; paintApps(); }, app: el => openApp(el.dataset.id), get: el => getApp(el.dataset.id, el.dataset.name),
   folder: el => { closeLayer(); if (U.tab !== 'files') { U.folder = null; setTab('files'); } openFolder(el.dataset.path); }, file: el => { const p = el.dataset.path; closeLayer(); if (!/\.(exe|msi|appimage|flatpakref)$/i.test(p)) leave(); go('files.open', {path: p}); },
   mount: async el => { const d = await go('files.mount', {device: el.dataset.id}); if (d?.path) openFolder(d.path); },
   newfolder: async () => { const name = await ask({title: 'New folder', input: 'Name', yes: 'Create'}); if (name) { await go('files.mkdir', {path: U.folder.path, name}); openFolder(U.folder.path); } },
@@ -571,7 +573,10 @@ window.lobby = {event(name, data) {
   else if (name === 'summon') {
     if (data.what === 'home') return goHome();
     if (U.layer === 'panel' && data.what === 'guide') return closeLayer();
-    if (data.over) { U.over = true; reload(); }
+    if (data.over) {
+      const before = running()[0]?.id; U.over = true;
+      reload().then(() => { if (running()[0]?.id !== before && U.layer === 'panel' && U.page.at(-1) === 'main') paintPanel(true); });
+    }
     data.what === 'find' ? openFind() : openPanel();
   }
   else if (name === 'note') toast(data.title, false, data.text);
