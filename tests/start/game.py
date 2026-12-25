@@ -22,7 +22,7 @@ class Game(Gtk.Application):
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.label = Gtk.Label()
         self.frames, self.total, self.since = 0, 0, time.monotonic()
-        w = Gtk.ApplicationWindow(application=self, title="Pretend Game", child=self.label)
+        w = self.window = Gtk.ApplicationWindow(application=self, title="Pretend Game", child=self.label)
         w.fullscreen()
         w.add_tick_callback(self.frame)
         w.present()
@@ -33,7 +33,7 @@ class Game(Gtk.Application):
         self.label.set_text(f"Pretend Game\nframe {self.total}")
         now = time.monotonic()
         if now - self.since >= 1:
-            NOTE.write_text(json.dumps({"fps": round(self.frames / (now - self.since)), "frame": self.total}))
+            NOTE.write_text(json.dumps({"fps": round(self.frames / (now - self.since)), "frame": self.total, "keys": self.window.is_active()}))
             self.frames, self.since = 0, now
         return True
 

@@ -24,6 +24,8 @@ echo "player $([ -S /run/user/$(id -u gamer)/bus ] && echo in || echo out)"
 echo "Lobby $({AS_PLAYER} busctl --user status org.lobby.Shell >/dev/null 2>&1 && echo up || echo down)"
 echo "KDE desktop $(pgrep -x plasmashell >/dev/null && echo up || echo down)" """
 LOBBY_UP = "busctl --user status org.lobby.Shell >/dev/null"
+GAME_UP = "pgrep -f lobby-test/[g]ame.py"                       # the brackets keep it from finding itself
+FIREFOX_UP = "flatpak ps --columns=application | grep -q org.mozilla.firefox"
 checks, pictures, facts = [], [], []
 
 
@@ -220,18 +222,47 @@ def play(pc, inside):
 
     pc.press("meta_l", "q", wait=4)
     pc.picture("panel-over-game", "Windows + Q during the game")
+    age, note = inside.game()
+    check("The panel over a game gets the keyboard", note.get("keys") is False, f"{note}")
     pc.press("esc", wait=4)
     pc.picture("back-in-game", "Escape goes back to the game")
     age, note = inside.game()
-    check("The game goes on after the panel", age is not None and age < 4, f"{note}")
+    check("Escape gives the game the screen and keyboard back", age is not None and age < 4 and note.get("keys"), f"{note}")
 
-    pc.press("meta_l", "h", wait=6)
+    pc.press("meta_l", "h", wait=7)
     pc.picture("home-with-game", "Windows + H: home, and the game waits")
     age, note = inside.game()
     check("The game is paused while you are home", age is not None and age >= 4, f"last frame {age}s ago")
-    say(inside.run("systemctl --user list-units --no-legend --all '*game*' '*scope'; systemctl --user show games.slice -P FreezerState")[1])
-    inside.run("systemctl --user thaw $(systemctl --user list-units --no-legend --plain --type=scope,service | cut -d' ' -f1) games.slice; pkill -9 -f lobby-test/[g]ame.py")
-    time.sleep(5)
+    say(inside.run("systemctl --user list-units --no-legend --all '*game*' '*scope'")[1])
+    pc.press("ret", wait=5)
+    age, later = inside.game()
+    check("Enter resumes it where it was", age is not None and age < 4 and later.get("keys") and later["frame"] > note["frame"], f"{later}")
+    pc.press("meta_l", "q", wait=3)
+    pc.press("down", wait=.5)
+    pc.press("ret", wait=5)
+    check("Quit game closes it", not inside.works(GAME_UP))
+    pc.picture("after-quit", "Home again after quitting the game")
+    inside.run("systemctl --user thaw $(systemctl --user list-units --no-legend --plain 'lobby-game-*' | cut -d' ' -f1); pkill -9 -f lobby-test/[g]ame.py")
+    time.sleep(3)
+
+    if check("A web browser installs by itself", inside.until("flatpak info org.mozilla.firefox >/dev/null", 420)):
+        time.sleep(6)
+        pc.write("firefox")
+        time.sleep(2)
+        pc.press("ret", wait=1)
+        opened = inside.until(FIREFOX_UP, 40)
+        time.sleep(20)
+        check("Apps open from Lobby", opened and inside.works(FIREFOX_UP))
+        pc.picture("browser", "Firefox, opened from Lobby")
+        pc.press("meta_l", "q", wait=4)
+        pc.picture("panel-over-app", "Windows + Q over an app")
+        pc.press("esc", wait=2)
+        pc.press("meta_l", "h", wait=4)
+        pc.picture("home-over-app", "Windows + H over an app")
+        inside.run("flatpak kill org.mozilla.firefox")
+        time.sleep(4)
+    else:
+        say(inside.run("flatpak list; nmcli networking connectivity; systemctl --user list-units --no-legend '*flatpak*' 'run-*'")[1])
 
     pc.press("tab", wait=3)
     pc.picture("quick-panel", "Tab opens the Quick panel")
