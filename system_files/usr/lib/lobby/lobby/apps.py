@@ -6,7 +6,7 @@ from .system import LobbyError
 
 # Game stores say they are games themselves. They belong with the apps.
 LAUNCHERS = re.compile(r"^(steam|net\.lutris|lutris|com\.heroicgameslauncher|com\.usebottles|io\.itch|org\.prismlauncher|"
-                       r"net\.davidotek|com\.vysp3r|org\.libretro|protontricks|.*\.pupgui)", re.I)
+                       r"net\.davidotek|com\.vysp3r|org\.libretro|protontricks|bazzite-|.*\.pupgui)", re.I)
 FLATPAK_ID = re.compile(r"^[A-Za-z_][\w-]*(\.[\w-]+){2,}$")
 
 # Shown as one-tap installs until the user has them

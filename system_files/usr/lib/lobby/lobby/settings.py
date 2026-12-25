@@ -75,13 +75,14 @@ class Settings:
     # ---- wi-fi ----
     def wifi_status(self):
         on = self.sys.out("nmcli", "radio", "wifi", timeout=4).strip() == "enabled"
-        name, wired = "", False
+        name, wired, here = "", False, False
         for line in self.sys.out("nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device", timeout=4).splitlines():
             part = split_terse(line)
+            here = here or part[0] == "wifi"                   # many desktop PCs have no Wi-Fi at all
             if len(part) == 3 and part[1] == "connected":
                 wired = wired or part[0] == "ethernet"
                 name = part[2] if part[0] == "wifi" else name
-        return {"on": on, "name": name, "wired": wired}
+        return {"on": on, "name": name, "wired": wired, "here": here}
 
     def set_wifi(self, on):
         self.sys.must("nmcli", "radio", "wifi", "on" if on else "off")

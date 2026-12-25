@@ -22,9 +22,8 @@ for lib in ("libgtk4-layer-shell.so.0", "libgtk4-layer-shell.so"):    # must loa
 
 import gi  # noqa: E402
 
-gi.require_version("Gtk", "4.0")
-gi.require_version("Gtk4LayerShell", "1.0")
-gi.require_version("WebKit", "6.0")
+for part, version in (("Gdk", "4.0"), ("Gtk", "4.0"), ("Gtk4LayerShell", "1.0"), ("JavaScriptCore", "6.0"), ("WebKit", "6.0")):
+    gi.require_version(part, version)
 from gi.repository import Gdk, Gio, GLib, Gtk, Gtk4LayerShell as Layer, JavaScriptCore, WebKit  # noqa: E402
 
 from .core import Core  # noqa: E402
@@ -58,7 +57,8 @@ class Shell(Gtk.Application):
             return self.bring(True)
         lang = (locale.getlocale()[0] or "")
         self.core = Core(System(), emit=self.emit, lang=lang)
-        self.core.api.update({"shell.front": self.on_front, "win.use": lambda id: self.kwin("use", id), "win.close": lambda id: self.kwin("close", id)})
+        self.core.api.update({"shell.ready": self.on_ready, "shell.front": self.on_front,
+                              "win.use": lambda id: self.kwin("use", id), "win.close": lambda id: self.kwin("close", id)})
         self.build()
         self.dbus()
         self.pads = Pads(GLib, self.on_pad)
@@ -95,6 +95,10 @@ class Shell(Gtk.Application):
         self.place()
         self.view.load_uri("lobby://ui/index.html")
         w.present()
+
+    def on_ready(self):
+        """The page is drawn. KDE's loading screen waits for the normal desktop, would stay half a minute and eat every key."""
+        self.core.sys.run("systemctl", "--user", "--no-block", "stop", "plasma-ksplash.service")
 
     # ---- behind the windows, or in front of them ----
     def place(self):
