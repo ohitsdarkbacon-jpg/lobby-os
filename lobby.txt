@@ -1,0 +1,91 @@
+[   29.219406] bazzite session[2867]: MESA: info: could not get caps: Function not implemented
+[   29.219406] bazzite session[2867]: MESA: error: vdrm_device_connect failed
+[   29.219406] bazzite session[2867]: radv/amdgpu: failed to initialize device.
+[   29.220350] bazzite python3[2867]: Vulkan: ../src/amd/vulkan/radv_physical_device.c:2686: failed to query GPU info (VK_ERROR_INCOMPATIBLE_DRIVER)
+[   30.005614] bazzite session[3988]: MESA-EGL: warning: egl: failed to create dri2 screen
+[   30.005614] bazzite session[3988]: MESA-EGL: warning: DRI2: failed to create screen
+[   30.012229] bazzite session[3988]: MESA-EGL: warning: egl: failed to create dri2 screen
+[   30.012229] bazzite session[3988]: MESA-EGL: warning: DRI2: failed to create screen
+[   80.540140] bazzite flatpak[4516]: libostree pull from 'flathub' for appstream2/x86_64 complete
+                                      security: GPG: summary+commit 
+                                      security: SIGN: disabled http: TLS
+                                      delta: parts: 2 loose: 4
+                                      transfer: secs: 3 size: 51.5 MB
+[   80.542392] bazzite flatpak[4516]: /var/tmp/flatpak-cache-8T7L03/repo-FVgsZm: Pulled appstream2/x86_64 from flathub
+[  125.288952] bazzite python3[2867]: (../gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+[  198.129557] bazzite python3[2867]: (../gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+[  215.377829] bazzite session[2861]: /usr/libexec/lobby/session: line 19:  2867 Killed                     PYTHONPATH=/usr/lib/lobby python3 -m lobby
+[  216.862350] bazzite session[5640]: MESA: info: could not get caps: Function not implemented
+[  216.862350] bazzite session[5640]: MESA: error: vdrm_device_connect failed
+[  216.862350] bazzite session[5640]: radv/amdgpu: failed to initialize device.
+[  216.862346] bazzite python3[5640]: Vulkan: ../src/amd/vulkan/radv_physical_device.c:2686: failed to query GPU info (VK_ERROR_INCOMPATIBLE_DRIVER)
+[  217.016981] bazzite session[5667]: MESA-EGL: warning: egl: failed to create dri2 screen
+[  217.016981] bazzite session[5667]: MESA-EGL: warning: DRI2: failed to create screen
+[  217.021343] bazzite session[5667]: MESA-EGL: warning: egl: failed to create dri2 screen
+[  217.021343] bazzite session[5667]: MESA-EGL: warning: DRI2: failed to create screen
+[  226.964441] bazzite plasmashell[5816]: Member visible of the object PlasmaQuick::Dialog overrides a member of the base object. Consider renaming it or adding final or override specifier
+[  227.381526] bazzite plasmashell[5816]: Activity added twice "a33d44f9-cf9a-4fd1-bd6f-11480c0db4ca"
+[  228.493860] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493888] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493895] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493902] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493908] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493913] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493918] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493923] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497731] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497756] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497762] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497768] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497773] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497779] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497783] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497788] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501765] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501789] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501794] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501800] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501805] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501809] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501813] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501818] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505391] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505409] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505413] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505416] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505424] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505431] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505435] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505441] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508127] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508160] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508166] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508169] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508173] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508176] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508182] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508188] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511627] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511656] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511659] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511663] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511666] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511669] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511673] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511676] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515272] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515291] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515294] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515297] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515301] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515309] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515314] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515319] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  252.569379] bazzite session[5873]: MESA: info: could not get caps: Function not implemented
+[  252.569379] bazzite session[5873]: MESA: error: vdrm_device_connect failed
+[  252.569379] bazzite session[5873]: radv/amdgpu: failed to initialize device.
+[  252.569383] bazzite python3[5873]: Vulkan: ../src/amd/vulkan/radv_physical_device.c:2686: failed to query GPU info (VK_ERROR_INCOMPATIBLE_DRIVER)
+[  252.696419] bazzite session[5903]: MESA-EGL: warning: egl: failed to create dri2 screen
+[  252.696419] bazzite session[5903]: MESA-EGL: warning: DRI2: failed to create screen
+[  252.701441] bazzite session[5903]: MESA-EGL: warning: egl: failed to create dri2 screen
+[  252.701441] bazzite session[5903]: MESA-EGL: warning: DRI2: failed to create screen

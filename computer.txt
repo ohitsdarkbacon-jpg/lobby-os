@@ -1,0 +1,260 @@
+NAME="Bazzite"
+VERSION="45.20261221 (Kinoite)"
+RELEASE_TYPE=stable
+ID=bazzite
+ID_LIKE="fedora"
+VERSION_ID=45
+VERSION_CODENAME="Kinoite"
+PRETTY_NAME="Lobby OS"
+ANSI_COLOR="0;38;2;138;43;226"
+LOGO=bazzite-logo
+CPE_NAME="cpe:/o:universal-blue:bazzite:45"
+DEFAULT_HOSTNAME="bazzite"
+HOME_URL="https://bazzite.gg"
+DOCUMENTATION_URL="https://docs.bazzite.gg"
+SUPPORT_URL="https://discord.bazzite.gg"
+BUG_REPORT_URL="https://github.com/ublue-os/bazzite/issues/"
+SUPPORT_END=2027-12-08
+VARIANT="KDE"
+VARIANT_ID=bazzite-nvidia-open
+OSTREE_VERSION='45.20261221'
+BUILD_ID="Stable (F45.20261221)"
+BOOTLOADER_NAME="Bazzite Stable (F45.20261221)"
+IMAGE_ID="bazzite-nvidia-open-45.20261221"
+7.3.9-ogc1.1.fc45.x86_64
+BOOT_IMAGE=(hd0,gpt3)/boot/ostree/default-5e5dfe81671280cde0811b79729ec002c69a611f1c50ecb7f323728297ac9fe7/vmlinuz-7.3.9-ogc1.1.fc45.x86_64 root=UUID=357811ed-3245-467b-9a6a-b9a1ec2f5392 rw quiet rhgb console=ttyS0 console=tty0 ostree=/ostree/boot.0/default/5e5dfe81671280cde0811b79729ec002c69a611f1c50ecb7f323728297ac9fe7/0 bluetooth.disable_ertm=1
+plasma-login-manager-6.8.4-2.fc45.x86_64
+package sddm is not installed
+kwin-6.8.4-3.fc45.x86_64
+plasma-workspace-6.8.4-2.fc45.x86_64
+webkitgtk6.0-2.54.5-1.fc45.x86_64
+gtk4-layer-shell-1.3.0-3.fc45.x86_64
+bazzite-portal-0.2.6-1.fc45.noarch
+
+--- failed
+  UNIT                       LOAD   ACTIVE SUB    DESCRIPTION
+● nvidia-cdi-refresh.path    loaded failed failed Trigger CDI refresh on NVIDIA driver or toolkit install / upgrade events
+● nvidia-cdi-refresh.service loaded failed failed Refresh NVIDIA CDI specification file
+
+Legend: LOAD   → Reflects whether the unit definition was properly loaded.
+        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.
+        SUB    → The low-level unit activation state, values depend on unit type.
+
+2 loaded units listed.
+  UNIT                                             LOAD   ACTIVE SUB    DESCRIPTION
+● app-nvidia\x2dsettings\x2dload@autostart.service loaded failed failed NVIDIA X Server Settings
+● grub-boot-success.service                        loaded failed failed Mark boot as successful
+● plasma-ksplash.service                           loaded failed failed Splash screen shown during boot
+
+Legend: LOAD   → Reflects whether the unit definition was properly loaded.
+        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.
+        SUB    → The low-level unit activation state, values depend on unit type.
+
+3 loaded units listed.
+
+--- memory
+               total        used        free      shared  buff/cache   available
+Mem:            7915        1738        1384         124        5262        6177
+Swap:           3957           0        3957
+
+--- busiest
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+gamer       5903 20.8  5.0 74459916 408632 ?     S<Ll 17:35   0:01 /usr/libexec/webkitgtk-6.0/WebKitWebProcess 4 20
+gamer       2818 20.0  4.6 1956044 379392 ?      Sl   17:31   0:47 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-1 --xwayland-fd 8 --xwayland-fd 9 --xwayland-display :0 --xwayland-initfd 11 --xwayland-init-display :1 --xwayland-xauthority /run/user/1000/xauth_fPKJxO --xwayland
+gamer       3219  0.4  4.2 1723184 345204 ?      Sl   17:31   0:01 /usr/bin/plasma-keyboard
+gamer       5873 12.2  4.0 74409528 329796 ?     Sl   17:35   0:01 python3 -m lobby
+root        1820  0.3  1.4 1072876 116204 ?      Ssl  17:31   0:00 /usr/bin/cardwired
+gamer       2836  0.2  1.1 1128236 93984 ?       Ssl  17:31   0:00 /usr/bin/kded6
+gamer       3298  0.0  1.1 405640 91712 ?        S    17:31   0:00 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_fPKJxO -listenfd 8 -listenfd 9 -displayfd 104 -wm 116 -initfd 11 -rootless
+gamer       3668  0.0  0.8 634556 65396 ?        Ssl  17:31   0:00 /usr/bin/kdeconnectd
+gamer       3803  0.0  0.7 710508 61552 ?        Ssl  17:31   0:00 /usr/libexec/xdg-desktop-portal-kde
+gamer       3302  0.1  0.7 939072 60900 ?        Ssl  17:31   0:00 /usr/libexec/org_kde_powerdevil
+gamer       3945  0.0  0.7 634324 58112 ?        Ssl  17:31   0:00 /usr/bin/ksecretd
+gamer       3297  0.0  0.7 785400 56860 ?        Ssl  17:31   0:00 /usr/libexec/kf6/polkit-kde-authentication-agent-1
+gamer       3296  0.0  0.6 556948 56372 ?        Ssl  17:31   0:00 /usr/bin/kaccess
+root        1828  0.3  0.6 459912 55704 ?        Ssl  17:31   0:00 /usr/bin/python3 /usr/bin/input-remapper-service
+root        1827  0.3  0.6 376208 54896 ?        Ssl  17:31   0:00 /usr/bin/python3 -sP /usr/bin/firewalld --nofork --nopid
+gamer       5895  0.6  0.6 73429896 53996 ?      SLl  17:35   0:00 /usr/libexec/webkitgtk-6.0/WebKitNetworkProcess 2 20
+gamer       2878  0.0  0.6 593040 52140 ?        Ssl  17:31   0:00 /usr/bin/foreground_booster
+gamer       2840  0.1  0.5 960320 47812 ?        S<sl 17:31   0:00 /usr/bin/wireplumber
+root        2051  0.2  0.5 506808 44344 ?        Ssl  17:31   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P
+gamer       3379  0.0  0.5 823956 43464 ?        Ssl  17:31   0:00 /usr/libexec/kactivitymanagerd
+root        2258  0.1  0.5 504492 40940 ?        Ssl  17:31   0:00 /usr/bin/python3 -Es /usr/sbin/tuned-ppd -l
+gamer       2693  0.0  0.4 451448 38504 tty1     Ssl+ 17:31   0:00 /usr/bin/startplasma-wayland
+root        1995  0.0  0.4 303216 36628 ?        S    17:31   0:00 /usr/bin/python3 /usr/bin/input-remapper-service
+root        2413  0.0  0.4 342856 33080 ?        S    17:31   0:00 /usr/libexec/plasmalogin-helper --socket /tmp/plasmalogin-auth-ce4017f9-7a35-43fa-9ca3-05ec27ca12a1 --id 1 --start /usr/libexec/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland --user gamer --autologin
+
+--- start-up time
+Startup finished in 1.215s (kernel) + 8.984s (initrd) + 17.820s (userspace) = 28.020s 
+graphical.target reached after 17.817s in userspace.
+7.692s dracut-pre-udev.service
+6.616s bazzite-flatpak-manager.service
+6.081s dev-vport3p1.device
+6.081s sys-devices-pci0000:00-0000:00:06.0-virtio3-virtio\x2dports-vport3p1.device
+6.081s dev-virtio\x2dports-lobby.test.device
+5.913s dev-disk-by\x2dpath-virtio\x2dpci\x2d0000:00:07.0\x2dpart3.device
+5.913s dev-disk-by\x2dpath-pci\x2d0000:00:07.0\x2dpart-by\x2duuid-357811ed\x2d3245\x2d467b\x2d9a6a\x2db9a1ec2f5392.device
+5.913s dev-disk-by\x2dpath-pci\x2d0000:00:07.0\x2dpart-by\x2dlabel-root.device
+5.913s dev-disk-by\x2ddesignator-root.device
+5.913s dev-gpt\x2dauto\x2droot.device
+5.913s sys-devices-pci0000:00-0000:00:07.0-virtio4-block-vda-vda3.device
+5.913s dev-disk-by\x2dpath-pci\x2d0000:00:07.0\x2dpart-by\x2dpartlabel-root.device
+5.913s dev-disk-by\x2duuid-357811ed\x2d3245\x2d467b\x2d9a6a\x2db9a1ec2f5392.device
+5.913s dev-disk-by\x2dpartlabel-root.device
+5.913s dev-disk-by\x2dpath-pci\x2d0000:00:07.0\x2dpart-by\x2dpartnum-3.device
+5.913s dev-vda3.device
+5.913s dev-disk-by\x2dpartuuid-d5391c9f\x2dc386\x2d4acd\x2dacd7\x2d490162400473.device
+5.913s dev-disk-by\x2dpath-pci\x2d0000:00:07.0\x2dpart-by\x2dpartuuid-d5391c9f\x2dc386\x2d4acd\x2dacd7\x2d490162400473.device
+5.913s dev-disk-by\x2ddiskseq-1\x2dpart3.device
+5.913s dev-disk-by\x2dpath-pci\x2d0000:00:07.0\x2dpart3.device
+
+--- starts by itself
+/etc/xdg/autostart:
+at-spi-dbus-bus.desktop
+baloo_file.desktop
+bazzite-announcement.desktop
+geoclue-demo-agent.desktop
+gmenudbusmenuproxy.desktop
+input-remapper-autoload.desktop
+kaccess.desktop
+nvidia-settings-load.desktop
+orca-autostart.desktop
+org.gnome.SettingsDaemon.DiskUtilityNotify.desktop
+org.kde.foreground-booster.desktop
+org.kde.kdeconnect.daemon.desktop
+org.kde.kunifiedpush-distributor.desktop
+org.kde.plasma-fallback-session-restore.desktop
+org.kde.plasmashell.desktop
+pam_kwallet_init.desktop
+polkit-kde-authentication-agent-1.desktop
+powerdevil.desktop
+spice-vdagent.desktop
+vboxclient.desktop
+vmware-user.desktop
+xapp-sn-watcher.desktop
+xdg-user-dirs.desktop
+xembedsniproxy.desktop
+
+/var/home/gamer/.config/autostart:
+
+--- screens
+[01;32mOutput: [0;0m1 Virtual-1 24d7ccf3-fe4f-4143-956c-06bc7211465b
+	[01;32menabled[0;0m
+	[01;32mconnected[0;0m
+	[01;32mpriority 1[0;0m
+	[01;33mUnknown[0;0m
+	[01;33mreplication source:[0;0m0
+	[01;34mModes: [0;0m 1:[01;32m1920x1080@75.00*[0;0m!  10:1792x1344@60.00  11:2048x1152@60.00  12:1920x1200@59.88  13:1920x1080@60.00  14:1920x1080@50.00  15:1600x1200@60.00  16:1680x1050@59.95  17:1400x1050@59.98  18:1280x1024@60.02  19:1440x900@59.89  2:5120x2160@50.00  20:1280x960@60.00  21:1360x768@60.01  22:1280x768@59.87  23:1024x768@60.00  24:800x600@60.32  25:640x480@60.00  26:640x480@59.94  3:4096x2160@50.00  4:3840x2160@60.00  5:3840x2160@59.94  6:3840x2160@50.00  7:1920x1440@60.00  8:2560x1080@50.00  9:1856x1392@59.99 
+[01;33m	Custom modes:[0;0m None
+[01;33m	Geometry: [0;0m0,0 1920x1080
+[01;33m	Scale: [0;0m1
+[01;33m	Rotation: [0;0m1
+[01;33m	Overscan: [0;0m0
+[01;33m	Vrr: [0;0mincapable
+[01;33m	RgbRange: [0;0munknown
+[01;33m	HDR: [0;0mincapable
+[01;33m	Wide Color Gamut: [0;0mincapable
+[01;33m	ICC profile: [0;0mnone
+[01;33m	Color profile source: [0;0msRGB
+[01;33m	Color power preference: [0;0mprefer efficiency and performance
+[01;33m	Brightness control: [0;0msupported, set to 100% and dimming to 100%
+[01;33m	Color resolution: unknown
+[01;33m	Allow EDR: [0;0munsupported
+[01;33m	Sharpness control: [0;0munsupported
+[01;33m	Automatic brightness: [0;0munsupported
+[01;33m	Auto Rotate Policy: [0;0mincapable
+[01;33m	Adaptive backlight modulation: [0;0munsupported
+
+--- Lobby
+● plasma-plasmashell.service - KDE Plasma Workspace
+     Loaded: loaded (/usr/lib/systemd/user/plasma-plasmashell.service; disabled; preset: disabled)
+    Drop-In: /usr/lib/systemd/user/service.d
+             └─10-timeout-abort.conf
+             /usr/lib/systemd/user/plasma-plasmashell.service.d
+             └─lobby.conf
+     Active: active (running) since Fri 2026-12-25 17:35:17 UTC; 10s ago
+ Invocation: 295d503e4d6543ba8ec359bc9133b683
+   Main PID: 5871 (session)
+      Tasks: 88 (limit: 9216)
+     Memory: 350.4M (peak: 351.7M)
+        CPU: 3.167s
+     CGroup: /user.slice/user-1000.slice/user@1000.service/session.slice/plasma-plasmashell.service
+             ├─5871 /bin/bash /usr/libexec/lobby/session
+             ├─5873 python3 -m lobby
+             ├─5895 /usr/libexec/webkitgtk-6.0/WebKitNetworkProcess 2 20
+             ├─5896 /usr/bin/bwrap --args 31 -- /usr/bin/xdg-dbus-proxy --args=27
+             ├─5897 /usr/bin/bwrap --args 31 -- /usr/bin/xdg-dbus-proxy --args=27
+             ├─5898 /usr/bin/xdg-dbus-proxy --args=27
+             ├─5901 /usr/bin/bwrap --args 27 -- /usr/libexec/webkitgtk-6.0/WebKitWebProcess 4 20
+             ├─5902 /usr/bin/bwrap --args 27 -- /usr/libexec/webkitgtk-6.0/WebKitWebProcess 4 20
+             └─5903 /usr/libexec/webkitgtk-6.0/WebKitWebProcess 4 20
+{
+ "tuned": true,
+ "welcome": true,
+ "browser": true,
+ "opened": {
+  "pretend-game": 1798220049
+ },
+ "played": {
+  "pretend-game": 49
+ }
+}
+--- bootc
+apiVersion: org.containers.bootc/v1
+kind: BootcHost
+metadata:
+  name: host
+spec:
+  image:
+    image: localhost/lobby-test:latest
+    transport: registry
+    signature: containerPolicy
+  bootOrder: default
+status:
+  staged: null
+  booted:
+    image:
+      image:
+        image: localhost/lobby-test:latest
+        transport: registry
+        signature: containerPolicy
+      version: '20261225'
+      timestamp: 2026-12-21T04:44:48Z
+      imageDigest: sha256:70fc735752cbf9d2776931d8b0f16cf4da662577c2b3e0f060ef041fd2d71731
+      architecture: amd64
+    cachedUpdate: null
+    incompatible: false
+    pinned: false
+    softRebootCapable: true
+    downloadOnly: false
+    store: ostreeContainer
+    ostree:
+      stateroot: default
+      checksum: f56476ea398830063eb4a98b74da5040664baac0ee1e8a18afde630a344ff9de
+      deploySerial: 1
+    composefs: null
+  rollback:
+    image:
+      image:
+        image: localhost/lobby-test:latest
+        transport: registry
+        signature: containerPolicy
+      version: '20261225'
+      timestamp: 2026-12-21T04:44:48Z
+      imageDigest: sha256:70fc735752cbf9d2776931d8b0f16cf4da662577c2b3e0f060ef041fd2d71731
+      architecture: amd64
+    cachedUpdate: null
+    incompatible: false
+    pinned: false
+    softRebootCapable: false
+    downloadOnly: false
+    store: ostreeContainer
+    ostree:
+      stateroot: default
+      checksum: f56476ea398830063eb4a98b74da5040664baac0ee1e8a18afde630a344ff9de
+      deploySerial: 0
+    composefs: null
+  rollbackQueued: false
+  type: bootcHost
+  usrOverlay: null
+  readOnly: false

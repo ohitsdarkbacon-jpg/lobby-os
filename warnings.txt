@@ -1,0 +1,222 @@
+[    1.384762] bazzite kernel: virt/tdx: TDX not supported by the host platform
+[    1.405412] bazzite kernel: gcadapter_oc: loading out-of-tree module taints kernel.
+[    1.388854] bazzite systemd-tmpfiles[249]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:12: Failed to resolve group 'audio': Unknown group
+[    1.388870] bazzite systemd-tmpfiles[249]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:13: Failed to resolve group 'audio': Unknown group
+[    1.388885] bazzite systemd-tmpfiles[249]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:14: Failed to resolve group 'disk': Unknown group
+[    1.388910] bazzite systemd-tmpfiles[249]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:18: Failed to resolve group 'kvm': Unknown group
+[    1.388923] bazzite systemd-tmpfiles[249]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:19: Failed to resolve group 'kvm': Unknown group
+[    1.388936] bazzite systemd-tmpfiles[249]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:20: Failed to resolve group 'kvm': Unknown group
+[    1.389267] bazzite systemd-tmpfiles[249]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.389290] bazzite systemd-tmpfiles[249]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-X,group:wheel:r-X", ignoring: Invalid argument
+[    1.389323] bazzite systemd-tmpfiles[249]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.389340] bazzite systemd-tmpfiles[249]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.389356] bazzite systemd-tmpfiles[249]: Failed to parse ACL "group:adm:r--,group:wheel:r--", ignoring: Invalid argument
+[    1.420547] bazzite systemd-tmpfiles[256]: /usr/lib/tmpfiles.d/systemd.conf:11: Failed to resolve group 'utmp': Unknown group
+[    1.420862] bazzite systemd-tmpfiles[256]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.420910] bazzite systemd-tmpfiles[256]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-X,group:wheel:r-X", ignoring: Invalid argument
+[    1.420963] bazzite systemd-tmpfiles[256]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.420991] bazzite systemd-tmpfiles[256]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.421043] bazzite systemd-tmpfiles[256]: Failed to parse ACL "group:adm:r--,group:wheel:r--", ignoring: Invalid argument
+[    1.421270] bazzite systemd-tmpfiles[256]: /usr/lib/tmpfiles.d/var.conf:15: Failed to resolve group 'utmp': Unknown group
+[    1.421278] bazzite systemd-tmpfiles[256]: /usr/lib/tmpfiles.d/var.conf:16: Failed to resolve group 'utmp': Unknown group
+[    1.421285] bazzite systemd-tmpfiles[256]: /usr/lib/tmpfiles.d/var.conf:17: Failed to resolve group 'utmp': Unknown group
+[    1.447108] bazzite systemd-sysctl[268]: Couldn't write 'bbr' to 'net/ipv4/tcp_congestion_control', ignoring: No such file or directory
+[    7.530087] bazzite kernel: NVRM: No NVIDIA GPU found.
+[    8.072054] bazzite kernel: NVRM: No NVIDIA GPU found.
+[    8.615046] bazzite kernel: NVRM: No NVIDIA GPU found.
+[    9.149111] bazzite kernel: NVRM: No NVIDIA GPU found.
+[    9.226546] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:13 Failed to resolve group 'clock', ignoring: Unknown group
+[    9.226863] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:34 Failed to resolve group 'clock', ignoring: Unknown group
+[    9.227127] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:43 Failed to resolve group 'tty', ignoring: Unknown group
+[    9.227359] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:44 Failed to resolve group 'tty', ignoring: Unknown group
+[    9.227549] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:45 Failed to resolve group 'tty', ignoring: Unknown group
+[    9.227737] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:46 Failed to resolve group 'tty', ignoring: Unknown group
+[    9.228162] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:49 Failed to resolve group 'kmem', ignoring: Unknown group
+[    9.228384] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:51 Failed to resolve group 'input', ignoring: Unknown group
+[    9.228599] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:54 Failed to resolve group 'video', ignoring: Unknown group
+[    9.228794] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:55 Failed to resolve group 'video', ignoring: Unknown group
+[    9.228993] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:56 Failed to resolve group 'video', ignoring: Unknown group
+[    9.229246] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:57 Failed to resolve group 'video', ignoring: Unknown group
+[    9.229466] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:58 Failed to resolve group 'video', ignoring: Unknown group
+[    9.229661] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:59 Failed to resolve group 'video', ignoring: Unknown group
+[    9.229860] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:61 Failed to resolve group 'render', ignoring: Unknown group
+[    9.230076] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:62 Failed to resolve group 'render', ignoring: Unknown group
+[    9.230269] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:63 Failed to resolve group 'render', ignoring: Unknown group
+[    9.230478] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:65 Failed to resolve group 'sgx', ignoring: Unknown group
+[    9.230665] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:66 Failed to resolve group 'sgx', ignoring: Unknown group
+[    9.230858] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:71 Failed to resolve group 'audio', ignoring: Unknown group
+[    9.231119] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:82 Failed to resolve group 'audio', ignoring: Unknown group
+[    9.231312] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:83 Failed to resolve group 'audio', ignoring: Unknown group
+[    9.231528] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:84 Failed to resolve group 'video', ignoring: Unknown group
+[    9.231713] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:86 Failed to resolve group 'lp', ignoring: Unknown group
+[    9.231904] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:87 Failed to resolve group 'lp', ignoring: Unknown group
+[    9.232123] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:88 Failed to resolve group 'lp', ignoring: Unknown group
+[    9.232347] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:89 Failed to resolve group 'lp', ignoring: Unknown group
+[    9.232542] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:90 Failed to resolve group 'lp', ignoring: Unknown group
+[    9.232731] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:91 Failed to resolve group 'lp', ignoring: Unknown group
+[    9.232914] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:93 Failed to resolve group 'disk', ignoring: Unknown group
+[    9.233492] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:101 Failed to resolve group 'disk', ignoring: Unknown group
+[    9.233685] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:102 Failed to resolve group 'disk', ignoring: Unknown group
+[    9.233876] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:103 Failed to resolve group 'disk', ignoring: Unknown group
+[    9.234096] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:104 Failed to resolve group 'disk', ignoring: Unknown group
+[    9.234287] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:105 Failed to resolve group 'disk', ignoring: Unknown group
+[    9.234510] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:106 Failed to resolve group 'disk', ignoring: Unknown group
+[    9.234702] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:107 Failed to resolve group 'disk', ignoring: Unknown group
+[    9.234905] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:116 Failed to resolve group 'kvm', ignoring: Unknown group
+[    9.235145] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:121 Failed to resolve group 'kvm', ignoring: Unknown group
+[    9.235353] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:123 Failed to resolve group 'kvm', ignoring: Unknown group
+[    9.235543] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/50-udev-default.rules:125 Failed to resolve group 'kvm', ignoring: Unknown group
+[    9.235922] bazzite systemd-udevd[424]: /usr/lib/udev/rules.d/60-block.rules:16 Failed to resolve group 'disk', ignoring: Unknown group
+[   12.710311] bazzite systemd-sysusers[706]: /usr/lib/sysusers.d/openrazer.conf:3: Conflict with earlier configuration for group 'plugdev' in /usr/lib/sysusers.d/00-plugdev.conf:1, ignoring line.
+[   15.371091] bazzite kernel: kauditd_printk_skb: 98 callbacks suppressed
+[   15.370779] bazzite (udev-worker)[758]: sr0: Process '/usr/sbin/pktsetup -i -d 11:0' failed with exit code 1.
+[   17.874705] bazzite (udev-worker)[753]: event1: Process '/bin/input-remapper-control --command autoload --device /dev/input/event1' failed with exit code 1.
+[   17.897161] bazzite (udev-worker)[744]: event2: Process '/bin/input-remapper-control --command autoload --device /dev/input/event2' failed with exit code 1.
+[   17.897395] bazzite (udev-worker)[749]: event4: Process '/bin/input-remapper-control --command autoload --device /dev/input/event4' failed with exit code 1.
+[   17.898810] bazzite (udev-worker)[754]: event0: Process '/bin/input-remapper-control --command autoload --device /dev/input/event0' failed with exit code 1.
+[   17.898893] bazzite (udev-worker)[746]: event5: Process '/bin/input-remapper-control --command autoload --device /dev/input/event5' failed with exit code 1.
+[   17.911636] bazzite (udev-worker)[763]: event3: Process '/bin/input-remapper-control --command autoload --device /dev/input/event3' failed with exit code 1.
+[   18.713107] bazzite systemd-tmpfiles[1771]: "/home" already exists and is not a directory.
+[   18.713144] bazzite systemd-tmpfiles[1771]: "/srv" already exists and is not a directory.
+[   18.716651] bazzite systemd-tmpfiles[1771]: "/root" already exists and is not a directory.
+[   18.733998] bazzite systemd-tmpfiles[1771]: fchmod() of / failed: Read-only file system
+[   19.094095] bazzite (dprobe-wrapper)[1829]: lm_sensors.service: Referenced but unset environment variable evaluates to an empty string: BUS_MODULES, HWMON_MODULES
+[   19.319539] bazzite systemd[1]: Failed to subscribe to NameOwnerChanged signal for 'fi.w1.wpa_supplicant1': Device or resource busy
+[   19.812452] bazzite systemd[1]: nvidia-cdi-refresh.service: Failed with result 'exit-code'.
+[   19.814410] bazzite systemd[1]: Failed to start nvidia-cdi-refresh.service - Refresh NVIDIA CDI specification file.
+[   20.157272] bazzite accounts-daemon[1980]: Unable to open /etc/tcb: No such file or directory
+[   21.062156] bazzite systemd[1]: nvidia-cdi-refresh.service: Failed with result 'exit-code'.
+[   21.062764] bazzite systemd[1]: Failed to start nvidia-cdi-refresh.service - Refresh NVIDIA CDI specification file.
+[   21.464376] bazzite accounts-daemon[1980]: Unable to open /etc/tcb: No such file or directory
+[   21.733089] bazzite plasmalogin-helper[2413]: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+                                                 Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+                                                 If this causes problems, reconfigure your locale. See the locale(1) manual
+                                                 for more information.
+[   21.957234] bazzite (udev-worker)[748]: sr0: Process '/usr/sbin/pktsetup -i -d 11:0' failed with exit code 1.
+[   22.238843] bazzite systemd[1]: nvidia-cdi-refresh.service: Failed with result 'exit-code'.
+[   22.239462] bazzite systemd[1]: Failed to start nvidia-cdi-refresh.service - Refresh NVIDIA CDI specification file.
+[   22.271001] bazzite dbus-broker-launch[2692]: Service file '/usr/share//dbus-1/services/org.kde.dolphin.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+[   22.280246] bazzite dbus-broker-launch[2692]: Service file '/usr/share//dbus-1/services/org.kde.plasma.Notifications.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+[   22.461426] bazzite accounts-daemon[1980]: Unable to open /etc/tcb: No such file or directory
+[   22.920979] bazzite systemd[2603]: /usr/lib/systemd/user/plasma-plasmashell.service.d/lobby.conf:4: Invalid bus name, ignoring: 
+[   23.099221] bazzite systemd-logind[1983]: Existing logind session ID 2 used by new audit session, ignoring.
+[   23.192230] bazzite pkexec[2829]: pam_systemd(polkit-1:session): Failed to check if /run/user/0/bus exists, ignoring: Permission denied
+[   23.412665] bazzite systemd[1]: nvidia-cdi-refresh.service: Failed with result 'exit-code'.
+[   23.413228] bazzite systemd[1]: Failed to start nvidia-cdi-refresh.service - Refresh NVIDIA CDI specification file.
+[   24.103974] bazzite wireplumber[2840]: spa.bluez5: BlueZ system service is not available
+[   24.568255] bazzite systemd[1]: nvidia-cdi-refresh.service: Failed with result 'exit-code'.
+[   24.568681] bazzite systemd[1]: Failed to start nvidia-cdi-refresh.service - Refresh NVIDIA CDI specification file.
+[   24.655361] bazzite kwin_wayland[2818]: XKB: [XKB-107] inet:442:58: unrecognized keysym "XF86ElectronicPrivacyScreenOn"
+[   24.655393] bazzite kwin_wayland[2818]: XKB: [XKB-107] inet:443:58: unrecognized keysym "XF86ElectronicPrivacyScreenOff"
+[   24.655402] bazzite kwin_wayland[2818]: XKB: [XKB-107] inet:444:58: unrecognized keysym "XF86ActionOnSelection"
+[   24.655406] bazzite kwin_wayland[2818]: XKB: [XKB-107] inet:445:58: unrecognized keysym "XF86ContextualInsert"
+[   24.655409] bazzite kwin_wayland[2818]: XKB: [XKB-107] inet:446:58: unrecognized keysym "XF86ContextualQuery"
+[   24.980039] bazzite plasma-keyboard[3219]: qtvirtualkeyboard currently is not supported at client-side, use QT_IM_MODULES=qtvirtualkeyboard at compositor-side.
+[   25.585778] bazzite systemd[1]: nvidia-cdi-refresh.service: Start request repeated too quickly.
+[   25.585790] bazzite systemd[1]: nvidia-cdi-refresh.service: Failed with result 'start-limit-hit'.
+[   25.585848] bazzite systemd[1]: Failed to start nvidia-cdi-refresh.service - Refresh NVIDIA CDI specification file.
+[   25.585948] bazzite systemd[1]: nvidia-cdi-refresh.path: Failed with result 'unit-start-limit-hit'.
+[   25.708791] bazzite org_kde_powerdevil[3302]: [  3302] Watching for DPMS state changes unimplemented
+[   25.721363] bazzite org_kde_powerdevil[3302]: [  3302][  0.295219] (ddca_get_display_refs         ) Called with include_invalid_displays=false
+[   25.721366] bazzite org_kde_powerdevil[3302]: [  3302][  0.295222] (ddca_get_display_refs         ) Returning DDCA_Display_Ref list:
+[   26.054923] bazzite backlighthelper[3550]: no kernel backlight interface found
+[   26.068622] bazzite org_kde_powerdevil[3302]: org.kde.powerdevil.chargethresholdhelper.getthreshold failed "Charge thresholds are not supported by the kernel for this hardware"
+[   26.072896] bazzite org_kde_powerdevil[3302]: org.kde.powerdevil.backlighthelper.brightness failed -1
+[   26.079378] bazzite kded6[2836]: Failed to connect to Bolt manager DBus interface: 
+[   26.709806] bazzite org_kde_powerdevil[3302]: org.kde.powerdevil.chargethresholdhelper.getthreshold failed "Charge thresholds are not supported by the kernel for this hardware"
+[   26.709906] bazzite org_kde_powerdevil[3302]: org.kde.powerdevil.chargethresholdhelper.getconservationmode failed "Battery conservation mode is not supported"
+[   26.709914] bazzite org_kde_powerdevil[3302]: org.kde.powerdevil.chargethresholdhelper.getconservationmode failed "Battery conservation mode is not supported"
+[   26.773181] bazzite systemd[2603]: app-nvidia\x2dsettings\x2dload@autostart.service: Failed with result 'exit-code'.
+[   27.136203] bazzite cupsd[3784]: No limit for Set-Printer-Attributes defined in policy default - using CUPS-Add-Modify-Printers's policy.
+[   27.136297] bazzite cupsd[3784]: No limit for Set-Printer-Attributes defined in policy authenticated - using CUPS-Add-Modify-Printers's policy.
+[   27.292661] bazzite kded6[2836]: PendingCall Error: "Could not activate remote peer 'org.bluez': unit failed"
+[   27.798431] bazzite systemd-analyze[3918]: Bootup is not yet finished (org.freedesktop.systemd1.Manager.FinishTimestampMonotonic=0).
+[   27.798440] bazzite systemd-analyze[3918]: Please try again later.
+[   27.798443] bazzite systemd-analyze[3918]: Hint: Use 'systemctl list-jobs' to see active jobs
+[   28.059006] bazzite polkit-kde-authentication-agent-1[3297]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Unable to open /proc/3297/root")
+[   28.063288] bazzite gmenudbusmenuproxy[3293]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.gmenudbusmenuproxy'")
+[   28.067631] bazzite org_kde_powerdevil[3302]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.org_kde_powerdevil'")
+[   28.070836] bazzite xembedsniproxy[3304]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.xembedsniproxy'")
+[   28.071565] bazzite kactivitymanagerd[3379]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.ActivityManager'")
+[   28.077645] bazzite kded6[2836]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   28.077984] bazzite xdg-desktop-portal-kde[3803]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   28.078813] bazzite plasma-keyboard[3219]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   28.079527] bazzite xembedsniproxy[3304]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.xembedsniproxy'")
+[   28.079736] bazzite kdeconnectd[3668]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   28.080417] bazzite org_kde_powerdevil[3302]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   28.082809] bazzite kactivitymanagerd[3379]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.ActivityManager'")
+[   28.083267] bazzite ksplashqml[2831]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   28.084637] bazzite foreground_booster[2878]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for ''")
+[   28.085366] bazzite kaccess[3296]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   28.086224] bazzite polkit-kde-authentication-agent-1[3297]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Unable to open /proc/3297/root")
+[   28.096456] bazzite gmenudbusmenuproxy[3293]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.gmenudbusmenuproxy'")
+[   29.220350] bazzite python3[2867]: Vulkan: ../src/amd/vulkan/radv_physical_device.c:2686: failed to query GPU info (VK_ERROR_INCOMPATIBLE_DRIVER)
+[   34.684269] bazzite systemd[2603]: plasma-ksplash.service: Main process exited, code=killed, status=15/TERM
+[   34.684866] bazzite systemd[2603]: plasma-ksplash.service: Failed with result 'signal'.
+[   37.002624] bazzite accounts-daemon[1980]: Unable to open /etc/tcb: No such file or directory
+[   77.822442] bazzite dbus-broker-launch[2692]: Service file '/usr/share//dbus-1/services/org.kde.dolphin.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+[   77.822637] bazzite dbus-broker-launch[2692]: Service file '/usr/share//dbus-1/services/org.kde.plasma.Notifications.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+[  125.288952] bazzite python3[2867]: (../gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+[  145.699121] bazzite systemd[2603]: grub-boot-success.service: Failed with result 'exit-code'.
+[  145.699681] bazzite systemd[2603]: Failed to start grub-boot-success.service - Mark boot as successful.
+[  198.129557] bazzite python3[2867]: (../gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+[  216.862346] bazzite python3[5640]: Vulkan: ../src/amd/vulkan/radv_physical_device.c:2686: failed to query GPU info (VK_ERROR_INCOMPATIBLE_DRIVER)
+[  226.964441] bazzite plasmashell[5816]: Member visible of the object PlasmaQuick::Dialog overrides a member of the base object. Consider renaming it or adding final or override specifier
+[  227.381526] bazzite plasmashell[5816]: Activity added twice "a33d44f9-cf9a-4fd1-bd6f-11480c0db4ca"
+[  228.493860] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493888] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493895] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493902] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493908] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493913] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493918] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.493923] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497731] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497756] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497762] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497768] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497773] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497779] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497783] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.497788] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501765] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501789] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501794] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501800] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501805] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501809] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501813] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.501818] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505391] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505409] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505413] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505416] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505424] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505431] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505435] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.505441] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508127] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508160] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508166] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508169] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508173] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508176] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508182] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.508188] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511627] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511656] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511659] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511663] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511666] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511669] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511673] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.511676] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515272] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515291] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515294] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515297] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515301] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515309] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515314] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  228.515319] bazzite plasmashell[5816]: QSqlQuery::value: not positioned on a valid record
+[  252.569383] bazzite python3[5873]: Vulkan: ../src/amd/vulkan/radv_physical_device.c:2686: failed to query GPU info (VK_ERROR_INCOMPATIBLE_DRIVER)
