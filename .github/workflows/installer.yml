@@ -15,7 +15,7 @@ on:
 
 jobs:
   installer:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04         # 26.04 has a security rule (AppArmor) that stops the disk builder
     permissions:
       contents: read
       packages: read
@@ -24,8 +24,6 @@ jobs:
 
       - name: Make room
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
-        with:
-          remove-codeql: true
 
       - name: Prepare
         env:

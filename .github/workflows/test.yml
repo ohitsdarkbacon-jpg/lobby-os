@@ -54,10 +54,16 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$NAME:latest"
           sudo podman build --pull=newer --build-arg IMAGE="$image" --tag localhost/lobby-test:latest tests/start
           mkdir disk
-          sudo podman run --rm --privileged --pull=newer --security-opt label=type:unconfined_t \
-            -v "$PWD/disk:/output" -v /var/lib/containers/storage:/var/lib/containers/storage \
-            quay.io/centos-bootc/bootc-image-builder:latest --type raw --rootfs btrfs --use-librepo=True localhost/lobby-test:latest \
-            || { sudo dmesg | grep -i denied | tail -n 20; df -h /; exit 1; }
+          truncate -s 40G disk/disk.raw
+          # The system installs itself, which is quick. The disk builder of the installer is the slow second way.
+          sudo podman run --rm --privileged --pid=host --security-opt label=type:unconfined_t \
+            -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v "$PWD/disk:/output" localhost/lobby-test:latest \
+            bootc install to-disk --via-loopback --generic-image --filesystem btrfs --skip-fetch-check /output/disk.raw \
+            || { echo '::warning::The quick way to make the disk did not work'
+              sudo rm -f disk/disk.raw
+              sudo podman run --rm --privileged --pull=newer --security-opt label=type:unconfined_t \
+                -v "$PWD/disk:/output" -v /var/lib/containers/storage:/var/lib/containers/storage \
+                quay.io/centos-bootc/bootc-image-builder:latest --type raw --rootfs btrfs --use-librepo=True localhost/lobby-test:latest; }
           sudo chown -R "$(id -u):$(id -g)" disk
           find disk -type f -exec ls -lsh {} +
           df -h /
