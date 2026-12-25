@@ -122,13 +122,13 @@ function select(id) {
 }
 async function play(g, measure) {
   if (!g) return;
-  closeLayer(true);
-  if (g.running && !g.paused) return front(false);
+  closeLayer(true); U.home = false;
+  if (!live && g.running && !g.paused) return;
   if (live) waiting(g.running ? '' : `Starting ${g.name}`);
   const known = S.windows.length;
   const r = await go('games.play', {id: g.id, ...(measure ? {measure: true} : {})});
   if (!r) return waiting('');
-  if (g.paused) front(false);
+  if (g.running) front(false);
   U.waitFor = known;
   reload();
 }
@@ -191,7 +191,7 @@ const PAGES = {
   main() {
     const g = running().find(x => !x.paused) || running()[0], others = S.windows.filter(w => !g || w.name !== g.name && !w.full);
     const fixed = g && g.kind === 'steam' && live ? ' For a game that is already open, start it again.' : '';
-    return heading(g ? g.name : 'Quick panel') + (g ? `<div class="two"><button class="big go${U.over || U.away ? '' : ' wide'}" data-act="resume" data-id="${esc(g.id)}">Resume</button>${U.over || U.away ? '<button class="big" data-act="home">Home</button>' : ''}<button class="big wide" data-act="quit" data-id="${esc(g.id)}">Quit game</button></div>` : '')
+    return heading(g ? g.name : 'Quick panel') + (g ? `<div class="two"><button class="big go${U.over || U.away ? '' : ' wide'}" data-act="resume" data-id="${esc(g.id)}">Resume</button>${U.over || U.away ? '<button class="big" data-act="home">Home</button>' : ''}<button class="big wide" data-act="quit" data-id="${esc(g.id)}">Quit game</button></div>` : U.over ? '<div class="two"><button class="big go wide" data-act="home">Home</button></div>' : '')
       + `<div><div class="lab">Performance</div><div class="seg">${['quiet', 'balanced', 'max'].map(p => `<button data-act="power" data-v="${p}" aria-pressed="${p === S.power}">${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</div><p class="hint">${HINT[S.power]}${fixed}</p></div>`
       + slider('vol', 'Sound', Q.vol, 0) + (Q.bri === null ? '' : slider('bri', 'Brightness', Q.bri, 20))
       + (others.length && !(g && !live) ? `<div class="list">${others.map(w => `<div class="pair">${item(esc(w.name || w.app), 'window', `data-id="${esc(w.id)}"`)}<button class="dots" data-act="winclose" data-id="${esc(w.id)}" aria-label="Close ${esc(w.name)}">×</button></div>`).join('')}</div>` : '')
@@ -343,14 +343,20 @@ function closeLayer(stay) {
   else focusHome();
 }
 async function goHome() {
-  U.over = false; U.away = false;
+  U.over = false; U.away = false; U.home = true;
   closeLayer(true);
   $('game').hidden = true; if (!live) Runner.show(false);
-  setTab('games'); lock();
+  U.sel = running()[0]?.id ?? U.sel;
+  setTab('games'); lock(); ready();
   await reload();
   const g = running().find(x => !x.paused);
-  if (g && S.prefs.autopause) { await go('games.pause', {id: g.id}); U.sel = g.id; reload(); }
+  if (!g || !S.prefs.autopause || !U.home) return;
+  U.sel = g.id; paintGames();
+  await go('games.pause', {id: g.id});
+  U.home ? reload() : play({...g, paused: true});      /* Resume was already pressed while the game was being paused */
 }
+/* One press of Enter or A plays, or goes back into the game. */
+function ready() { $('go').firstChild?.focus({preventScroll: true}); }
 function focusHome() { ($('v-' + U.tab).querySelector('[aria-current=true],.app,.line button') || $('go').firstChild)?.focus({preventScroll: true}); }
 function setTab(t) {
   if (t !== U.tab) U.tab = t;
@@ -422,7 +428,7 @@ const ACTS = {
   trash: closeThen(async el => { await go('files.trash', {path: el.dataset.path}); openFolder(U.folder.path); }), unpack: closeThen(async el => { await go('files.unpack', {path: el.dataset.path}); openFolder(U.folder.path); }),
   page: el => toPage(el.dataset.page), power: async el => { S.power = el.dataset.v; paintPanel(); await go('power.mode', {mode: S.power}); },
   resume: el => { const g = S.games.find(x => x.id === el.dataset.id); if (g.paused) play(g); else if (!live && U.away) closeLayer(); else { closeLayer(true); live ? leave() : play({...g, paused: true}); } },
-  home: goHome, quit: async el => { await go('games.quit', {id: el.dataset.id}); U.away = false; U.over = false; closeLayer(true); $('game').hidden = true; lock(); reload(); },
+  home: goHome, quit: async el => { await go('games.quit', {id: el.dataset.id}); U.away = false; U.over = false; closeLayer(true); $('game').hidden = true; lock(); ready(); reload(); },
   sleep: () => power('sleep'), off: () => power('off'), pw: el => power(el.dataset.v), shot, classic: async () => { if (await ask({title: 'Switch to the classic desktop?', text: 'You get a taskbar and floating windows. Open the Lobby app there to come back.', yes: 'Switch'})) { closeLayer(); go('classic'); } },
   pref: el => pref(el.dataset.v, !S.prefs[el.dataset.v]), setting: () => { closeLayer(); leave(); go('settings.page'); }, clearnotes: async () => { await go('notes.clear'); S.notes = []; paintPanel(); },
   window: el => { closeLayer(true); leave(); go('win.use', {id: el.dataset.id}); }, winclose: async el => { await go('win.close', {id: el.dataset.id}); S.windows = S.windows.filter(w => w.id !== el.dataset.id); paintPanel(); },
@@ -518,6 +524,7 @@ addEventListener('keydown', e => {
   if (playing && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp')) { e.preventDefault(); if (!e.repeat) act('ok'); return; }
   if (e.key === 'Tab' && !U.layer && !U.ask && !e.shiftKey) { e.preventDefault(); return act('menu'); }
   if (e.key === 'Enter' && e.target === $('q')) { e.preventDefault(); return found[0]?.f(); }
+  if (e.key === 'Enter' && e.target === document.body) { e.preventDefault(); return act('ok'); }      /* nothing is chosen yet */
   if (e.key === 'Delete' && !field && e.target.closest('.line')) return ACTS.trash(e.target.closest('.line').querySelector('[data-path]'));
   if (e.key === 'F2' && !field && e.target.closest('.line')) return ACTS.rename(e.target.closest('.line').querySelector('[data-path]'));
   if (KEY[e.key] && !(field && (e.key === 'ArrowLeft' || e.key === 'ArrowRight'))) { e.preventDefault(); return act(KEY[e.key]); }
@@ -615,7 +622,7 @@ async function start() {
   if (live && S.prefs.welcome === false) {
     const steps = [['Sign in to Steam', () => ACTS.steam()]];
     if (!Q.wifi.name && !Q.wifi.wired && !noWifi()) steps.unshift(['Connect to Wi-Fi', () => openPanel('wifi')]);
-    const i = await ask({title: `Welcome${S.user ? ', ' + S.user : ''}`, text: steps.length > 1 ? 'Two things to set up, and then you can play.' : 'Sign in to get your Steam games, or start right away.', choices: steps.map(s => s[0]), no: 'I am ready'});
+    const i = await ask({title: `Welcome${S.user ? ', ' + S.user : ''}`, text: `${steps.length > 1 ? 'Two things to set up, and then you can play.' : 'Sign in to get your Steam games, or start right away.'} Windows + H brings you back here from any game or app.`, choices: steps.map(s => s[0]), no: 'I am ready'});
     pref('welcome', true);
     steps[i]?.[1]();
   }
