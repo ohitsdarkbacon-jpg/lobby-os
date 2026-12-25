@@ -182,7 +182,8 @@ const sw = (label, on, act, more = '') => `<button class="item" role="switch" ar
 const item = (label, act, more = '', sub = '', end = '') => `<button class="item" data-act="${act}" ${more}><span>${label}${sub ? `<small>${sub}</small>` : ''}</span>${end ? `<em>${end}</em>` : ''}</button>`;
 const slider = (id, label, v, min) => `<div><label class="lab" for="${id}">${label}<span>${v}%</span></label><input type="range" id="${id}" min="${min}" max="100" step="5" value="${v}" style="--v:${(v - min) / (100 - min) * 100}%"></div>`;
 const heading = (t, close = U.page.length < 2) => `<div class="head"><h2>${esc(t)}</h2><button class="bar" data-act="${close ? 'close' : 'pageback'}">${close ? 'Close' : 'Back'}</button></div>`;
-const net = () => !Q.wifi.on ? 'Off' : Q.wifi.name || (Q.wifi.wired ? 'Cable' : 'Not connected');
+const noWifi = () => Q.wifi.here === false;
+const net = () => Q.wifi.name || (Q.wifi.wired ? 'Cable' : Q.wifi.on || noWifi() ? 'Not connected' : 'Off');
 
 const PAGES = {
   main() {
@@ -192,7 +193,7 @@ const PAGES = {
       + `<div><div class="lab">Performance</div><div class="seg">${['quiet', 'balanced', 'max'].map(p => `<button data-act="power" data-v="${p}" aria-pressed="${p === S.power}">${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</div><p class="hint">${HINT[S.power]}${fixed}</p></div>`
       + slider('vol', 'Sound', Q.vol, 0) + (Q.bri === null ? '' : slider('bri', 'Brightness', Q.bri, 20))
       + (others.length && !(g && !live) ? `<div class="list">${others.map(w => `<div class="pair">${item(esc(w.name || w.app), 'window', `data-id="${esc(w.id)}"`)}<button class="dots" data-act="winclose" data-id="${esc(w.id)}" aria-label="Close ${esc(w.name)}">×</button></div>`).join('')}</div>` : '')
-      + `<div class="two">${[['wifi', 'Wi-Fi', esc(net())], ['bt', 'Bluetooth', Q.bt ? 'On' : 'Off'], ['screen', 'Screen', 'Size, Hz, HDR'], ['settings', 'More', 'All settings']].map(([p, t, s]) => `<button class="big" data-act="page" data-page="${p}">${t}<small>${s}</small></button>`).join('')}</div>`
+      + `<div class="two">${[['wifi', noWifi() ? 'Internet' : 'Wi-Fi', esc(net())], ['bt', 'Bluetooth', Q.bt ? 'On' : 'Off'], ['screen', 'Screen', 'Size, Hz, HDR'], ['settings', 'More', 'All settings']].map(([p, t, s]) => `<button class="big" data-act="page" data-page="${p}">${t}<small>${s}</small></button>`).join('')}</div>`
       + `<div class="two foot"><button class="big" data-act="sleep">Sleep</button><button class="big" data-act="off">Shut down</button></div>`;
   },
   settings() {
@@ -202,6 +203,7 @@ const PAGES = {
       <div class="list">${item('Every other setting', 'setting', '', 'Mouse, keyboard, printers, users, VPN and more')}${item('Lock', 'pw', 'data-v="lock"')}${item('Log out', 'pw', 'data-v="logout"')}${item('Restart', 'pw', 'data-v="restart"')}${item('Classic desktop', 'classic', '', 'A taskbar and floating windows')}</div>`;
   },
   async wifi() {
+    if (noWifi()) return heading('Internet') + `<p>${Q.wifi.wired ? 'You are online with a cable. This PC has no Wi-Fi.' : 'This PC has no Wi-Fi. Plug in a network cable.'}</p>`;
     const list = Q.wifi.on ? await go('wifi.list') || [] : [];
     return heading('Wi-Fi') + `<div class="list">${sw('Wi-Fi', Q.wifi.on, 'wifion')}</div><div class="list">${list.map(w => `<button class="item${w.used ? ' used' : ''}" data-act="wifi" data-id="${esc(w.name)}" data-v="${w.used ? 'used' : w.work ? 'work' : w.locked && !w.saved ? 'locked' : 'open'}"><span>${esc(w.name)}<small>${w.used ? 'Connected' : w.saved ? 'Saved' : w.locked ? 'Needs a password' : 'Open to everyone'}</small></span><em>${w.signal > 66 ? 'Strong' : w.signal > 33 ? 'Okay' : 'Weak'}</em></button>`).join('')}</div>`
       + (Q.wifi.on && !list.length ? '<p>No networks found nearby.</p>' : '');
@@ -604,10 +606,13 @@ async function start() {
   setInterval(() => document.hidden || U.away || refreshStatus(), 20000);
   await Promise.all([reload(), refreshStatus()]);
   setTab('games'); lock(); focusHome();
+  if (live) setTimeout(() => go('shell.ready'), 100);
   if (live && S.prefs.welcome === false) {
-    const i = await ask({title: `Welcome${S.user ? ', ' + S.user : ''}`, text: 'Two things to set up, and then you can play.', choices: ['Connect to Wi-Fi', 'Sign in to Steam'], no: 'I am ready'});
+    const steps = [['Sign in to Steam', () => ACTS.steam()]];
+    if (!Q.wifi.name && !Q.wifi.wired && !noWifi()) steps.unshift(['Connect to Wi-Fi', () => openPanel('wifi')]);
+    const i = await ask({title: `Welcome${S.user ? ', ' + S.user : ''}`, text: steps.length > 1 ? 'Two things to set up, and then you can play.' : 'Sign in to get your Steam games, or start right away.', choices: steps.map(s => s[0]), no: 'I am ready'});
     pref('welcome', true);
-    if (i === 0) openPanel('wifi'); else if (i === 1) ACTS.steam();
+    steps[i]?.[1]();
   }
 }
 start();
