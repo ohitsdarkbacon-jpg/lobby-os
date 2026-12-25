@@ -7,10 +7,14 @@ from .system import LobbyError
 # Game stores say they are games themselves. They belong with the apps.
 LAUNCHERS = re.compile(r"^(steam|net\.lutris|lutris|com\.heroicgameslauncher|com\.usebottles|io\.itch|org\.prismlauncher|"
                        r"net\.davidotek|com\.vysp3r|org\.libretro|protontricks|bazzite-|.*\.pupgui)", re.I)
+# The system brings about forty apps, most of them tools that few people ever open. Only these show up at once.
+EVERYDAY = re.compile(r"^(steam|net\.lutris\.lutris|.*\.bazaar|systemsettings|org\.kde\.plasma-systemmonitor|org\.kde\.kwrite)$", re.I)
+FIREFOX = "org.mozilla.firefox"
 FLATPAK_ID = re.compile(r"^[A-Za-z_][\w-]*(\.[\w-]+){2,}$")
 
 # Shown as one-tap installs until the user has them
 POPULAR = [
+    (FIREFOX, "Firefox", "Web browser"),
     ("com.discordapp.Discord", "Discord", "Voice chat"),
     ("com.heroicgameslauncher.hgl", "Heroic", "Epic, GOG and Amazon games"),
     ("com.spotify.Client", "Spotify", "Music"),
@@ -68,13 +72,14 @@ class Apps:
                     continue
                 if d.get("OnlyShowIn") and "KDE" not in d["OnlyShowIn"].split(";"):
                     continue
-                if "KDE" in d.get("NotShowIn", "").split(";"):
+                if "KDE" in d.get("NotShowIn", "").split(";") or aid == "lobby":
                     continue
                 cats = d.get("Categories", "").split(";")
                 out.append({"id": aid, "name": d["Name"], "about": d.get("Comment", ""), "icon": d.get("Icon", ""),
                             "words": " ".join([d.get("Keywords", "").replace(";", " "), d.get("GenericName", "")]).strip(),
                             "path": str(f), "game": "Game" in cats and not LAUNCHERS.match(aid),
-                            "system": "Settings" in cats or "System" in cats, "removable": "flatpak" in str(f)})
+                            "tool": folder == self.folders()[-1] and not EVERYDAY.match(aid), "browser": "WebBrowser" in cats,
+                            "removable": "flatpak" in str(f)})
         return sorted(out, key=lambda a: a["name"].lower())
 
     def list(self):
@@ -82,8 +87,9 @@ class Apps:
 
     def games(self):
         """Linux games, and shortcuts that Heroic, Lutris and other stores make."""
-        return [{"id": f"app:{a['id']}", "name": a["name"], "kind": "app", "ready": True, "size": 0, "minutes": 0,
-                 "last": self.prefs.get("opened", {}).get(a["id"], 0)} for a in self.all() if a["game"]]
+        opened, played = self.prefs.get("opened", {}), self.prefs.get("played", {})
+        return [{"id": f"app:{a['id']}", "name": a["name"], "kind": "app", "ready": True, "size": 0,
+                 "minutes": -(-played.get(a["id"], 0) // 60), "last": opened.get(a["id"], 0)} for a in self.all() if a["game"]]
 
     def get(self, aid):
         app = next((a for a in self.all() if a["id"] == aid), None)
@@ -93,11 +99,12 @@ class Apps:
 
     def open(self, aid, extra=(), env=None):
         # A scope, not a service: apps that hand over to another process must not be closed with it
-        code, text = self.sys.run("systemd-run", "--user", "--scope", "--collect", "--quiet", *extra,
-                                  *(["env", *[f"{k}={v}" for k, v in env.items()]] if env else []),
-                                  "gio", "launch", self.get(aid)["path"], timeout=20)
+        app = self.get(aid)
+        code, _ = self.sys.run("systemd-run", "--user", "--scope", "--collect", "--quiet", *extra,
+                               *(["env", *[f"{k}={v}" for k, v in env.items()]] if env else []),
+                               "gio", "launch", app["path"], timeout=20, quiet=True)
         if code:
-            raise LobbyError(f"It could not start: {(text.strip().splitlines() or ['unknown error'])[-1]}")
+            raise LobbyError(f"{app['name']} could not start")
         return {"started": True}
 
     def popular(self):
@@ -120,7 +127,7 @@ class Apps:
         if not FLATPAK_ID.match(aid):
             raise LobbyError("That is not an app")
         say("Installing")
-        self.sys.must("flatpak", "install", "-y", "--noninteractive", "flathub", aid, timeout=None, say="The install failed")
+        self.sys.slow("flatpak", "install", "-y", "--noninteractive", "flathub", aid, say="The install failed")
         self.emit("apps", None)
         say("Ready to use", "done", app=aid)
 

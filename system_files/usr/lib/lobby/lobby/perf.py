@@ -96,6 +96,11 @@ class Perf:
         self.sys.run("balooctl6", "suspend" if on else "resume")     # file indexing
         return True
 
+    def first(self, units):
+        """Flatpak puts its games between the other apps, so there the game has to be lifted out."""
+        for part in ("app.slice", *units):
+            self.sys.run("systemctl", "--user", "set-property", "--runtime", part, "CPUWeight=1000", "IOWeight=1000")
+
     # ---- proof ----
     def result(self, since):
         """Average fps and the slowest 1% from the newest MangoHud log, or None."""

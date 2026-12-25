@@ -6,7 +6,7 @@ import traceback
 from pathlib import Path
 
 from . import installs
-from .apps import Apps
+from .apps import FIREFOX, Apps
 from .files import Files
 from .games import Games
 from .perf import GAME_UNIT, Perf
@@ -27,8 +27,8 @@ class Core:
         self.settings = Settings(system)
         self.apps = Apps(system, self.prefs, self.emit, lang)
         self.files = Files(system)
-        self.games = Games(system, self.prefs, self.emit, self.perf, self.settings.main_size)
-        self.windows, self.notes, self.seen = [], [], None
+        self.games = Games(system, self.prefs, self.emit, self.perf, self.apps, self.settings.main_size)
+        self.windows, self.notes, self.seen, self.browserless = [], [], None, False
         self.api = self.table()
 
     def emit(self, name, data):
@@ -81,7 +81,7 @@ class Core:
 
     # ---- what the interface draws ----
     def state(self):
-        everything = self.games.list(self.apps.games())
+        everything = self.games.list()
         return {
             "live": True, "user": os.environ.get("USER", ""), "games": [g for g in everything if not g.get("app")],
             "apps": self.apps.list() + [{"id": g["id"], "name": g["name"], "about": "", "icon": "", "words": "", "windows": True, "removable": True}
@@ -106,15 +106,29 @@ class Core:
                 (self.sys.home / f".config/autostart/{name}.desktop").unlink(missing_ok=True)
             for text in self.settings.fastest():
                 self.notify("Lobby", "Your screen is faster now", text)
+        self.browserless = not self.prefs.get("browser") and not any(a["browser"] for a in self.apps.all())
+
+    def first_browser(self):
+        """Every PC needs a web browser, and Bazzite only comes with one when its own installer was used. This gets it, once."""
+        if self.browserless and self.sys.out("nmcli", "networking", "connectivity").strip() == "full":
+            self.browserless = False
+
+            def work(say):
+                self.apps.install(FIREFOX, say)
+                self.prefs["browser"] = True
+            self.job("Firefox", work)
 
     def on_windows(self, windows):
         self.windows = windows
-        self.games.fullscreen = any(w.get("full") and w.get("active") for w in windows)
+        self.games.fullscreen = any(w.get("full") and not w.get("small") for w in windows)
         self.emit("windows", windows)
 
     def tick(self):
         """Called every few seconds. Tells the interface when files or running games changed."""
+        self.first_browser()
         changed = self.games.tick()
+        if changed:
+            self.save()
         look = [self.sys.home / "Downloads", *self.apps.folders(), *self.games.steam.libraries()]
         now = [p.stat().st_mtime if p.exists() else 0 for p in look]
         if self.seen is not None and now != self.seen:
@@ -138,11 +152,8 @@ class Core:
 
     def play(self, id, measure=False):
         if id.startswith("app:"):
-            self.perf.game_time(True)
-            self.games.outside = time.time()
             self.prefs.setdefault("opened", {})[id[4:]] = int(time.time())
             self.save()
-            return self.apps.open(id[4:], extra=GAME_UNIT, env=self.perf.env(measure))
         return self.games.play(id, measure)
 
     def open_app(self, id):

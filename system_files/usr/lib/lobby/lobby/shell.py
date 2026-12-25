@@ -42,7 +42,9 @@ NOTES_XML = """<node><interface name="org.freedesktop.Notifications">
 <method name="GetServerInformation"><arg type="s" direction="out"/><arg type="s" direction="out"/><arg type="s" direction="out"/><arg type="s" direction="out"/></method>
 <signal name="NotificationClosed"><arg type="u"/><arg type="u"/></signal><signal name="ActionInvoked"><arg type="u"/><arg type="s"/></signal>
 </interface></node>"""
-WINDOW_JS = {"use": "w.minimized = false; workspace.activeWindow = w;", "close": "w.closeWindow();"}
+WINDOW_JS = {"use": "for (const w of workspace.windowList()) if (String(w.internalId) === ID) { w.minimized = false; workspace.activeWindow = w; }",
+             "close": "for (const w of workspace.windowList()) if (String(w.internalId) === ID) w.closeWindow();",
+             "back": "const l = workspace.stackingOrder.filter((w) => w.normalWindow && !w.skipTaskbar && !w.minimized); if (l.length) workspace.activeWindow = l[l.length - 1];"}
 
 
 class Shell(Gtk.Application):
@@ -50,6 +52,7 @@ class Shell(Gtk.Application):
         super().__init__(application_id="org.lobby.Shell", flags=Gio.ApplicationFlags.FLAGS_NONE)
         self.pool = ThreadPoolExecutor(max_workers=8)
         self.front, self.code, self.window, self.known = False, 0, None, set()
+        self.typing, self.top = None, None                    # the window with the keyboard, and the topmost one
 
     # ---- start ----
     def do_activate(self):
@@ -103,13 +106,30 @@ class Shell(Gtk.Application):
     # ---- behind the windows, or in front of them ----
     def place(self):
         Layer.set_layer(self.window, Layer.Layer.OVERLAY if self.front else Layer.Layer.BACKGROUND)
-        Layer.set_keyboard_mode(self.window, Layer.KeyboardMode.EXCLUSIVE if self.front else Layer.KeyboardMode.ON_DEMAND)
+        Layer.set_keyboard_mode(self.window, Layer.KeyboardMode.NONE if self.front else Layer.KeyboardMode.ON_DEMAND)
 
     def bring(self, front):
-        if front != self.front:
-            self.front = front
+        changed, self.front = front != self.front, front
+        if changed:
+            self.core.games.below = self.typing or self.top
             self.place()
         self.rest()
+        if changed and front:
+            self.view.grab_focus()
+            GLib.timeout_add(50, self.take_keys, 1)
+        elif changed and self.core.windows:
+            self.kwin("back")                                 # the game gets the keyboard again
+
+    def take_keys(self, turn):
+        """KWin only hands over the keyboard at the moment a visible surface starts to ask for it.
+
+        So Lobby asks once it is on the screen, and again for as long as a window still has the keyboard.
+        """
+        ask = turn % 2
+        if self.front and (ask or (self.typing and turn < 40)):
+            Layer.set_keyboard_mode(self.window, Layer.KeyboardMode.EXCLUSIVE if ask else Layer.KeyboardMode.NONE)
+            GLib.timeout_add(80, self.take_keys, turn + 1)
+        return False
 
     def rest(self):
         """A game that fills the screen gets the graphics card to itself: Lobby stops drawing completely."""
@@ -119,7 +139,8 @@ class Shell(Gtk.Application):
         self.pads.take(self.front or not self.core.windows)
 
     def on_front(self, front):
-        GLib.idle_add(lambda: self.bring(front) and False)
+        """Lobby steps aside, except for a paused game: that is only a still picture."""
+        GLib.idle_add(lambda: (front or not self.core.games.is_paused(self.top)) and self.bring(front) and False)
 
     # ---- the page talking to the system ----
     def on_message(self, manager, value, reply):
@@ -201,22 +222,28 @@ class Shell(Gtk.Application):
         call.return_value(None)
 
     def on_windows(self, windows):
-        """KWin reports every change. A new window always wins over Lobby, or dialogs would open behind it."""
-        ids = {w["id"] for w in windows}
-        if self.front and ids - self.known:
+        """KWin reports every change, with the topmost window last."""
+        ids, before = {w["id"] for w in windows}, self.typing
+        self.typing = next((w["id"] for w in windows if w["active"]), None)
+        self.top = next((w["id"] for w in reversed(windows) if w["normal"] and not w["small"]), None)
+        came = self.typing and self.typing not in (before, self.core.games.below)
+        if self.front and (ids - self.known or came):          # a window that opens wins over Lobby, or dialogs would hide behind it
             self.front = False
             self.place()
             self.emit("away", None)
         self.known = ids
         self.core.on_windows([w for w in windows if w["normal"]])
         self.rest()
+        if not self.front and self.core.games.is_paused(self.top):      # the app over a paused game closed
+            self.bring(True)
+            self.emit("summon", {"what": "home", "over": False})
 
-    def kwin(self, action, wid):
-        """Run a two-line KWin script against one window, which is how KWin lets others switch windows."""
+    def kwin(self, action, wid=""):
+        """Run a one-line script inside KWin, which is how KWin lets others switch windows."""
         folder = Path(os.environ["XDG_RUNTIME_DIR"]) / "lobby"
         folder.mkdir(exist_ok=True)
         file = folder / f"{action}.js"
-        file.write_text(f"for (const w of workspace.windowList()) if (String(w.internalId) === {json.dumps(wid)}) {{ {WINDOW_JS[action]} }}")
+        file.write_text(f"const ID = {json.dumps(wid)};\n{WINDOW_JS[action]}\n")
         self.load_script(file, f"lobby-{action}")
         if action == "use":
             self.on_front(False)
@@ -262,7 +289,6 @@ class Shell(Gtk.Application):
 
 
 def main():
-    os.environ.setdefault("GDK_BACKEND", "wayland")
     shell = Shell()
     shell.run([])
     sys.stdout.flush()

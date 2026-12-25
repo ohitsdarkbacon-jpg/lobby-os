@@ -230,7 +230,10 @@ class Settings:
         say("Updating the system")
         self.sys.must("pkexec", "bootc", "upgrade", timeout=None, say="The update failed")
         say("Updating apps")
-        self.sys.run("flatpak", "update", "-y", "--noninteractive", timeout=None)
+        try:
+            self.sys.slow("flatpak", "update", "-y", "--noninteractive")
+        except LobbyError:
+            pass                                               # the system is what matters here, and apps get another chance tomorrow
         ready = self.system_version()["waiting"]
         say("Restart when you are ready to switch to the new version" if ready else "Everything is up to date", "done", restart=ready)
 

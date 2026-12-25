@@ -1,4 +1,5 @@
 """One library for every game: Steam, downloaded Windows games, and Linux games."""
+import re
 import shutil
 import time
 from pathlib import Path
@@ -17,27 +18,31 @@ FIXES = [
 ]
 
 
+FLATPAK_UNIT = re.compile(r"^app-flatpak-(.+)-\d+\.scope$")
+
+
 class Games:
-    def __init__(self, system, prefs, emit, perf, screen=lambda: (1920, 1080)):
-        self.sys, self.prefs, self.emit, self.perf, self.screen = system, prefs, emit, perf, screen
+    def __init__(self, system, prefs, emit, perf, apps, screen=lambda: (1920, 1080)):
+        self.sys, self.prefs, self.emit, self.perf, self.apps, self.screen = system, prefs, emit, perf, apps, screen
         self.steam = Steam(system)
         self.dir = system.home / "Games/Lobby"
         self.file = system.home / ".local/share/lobby/library.json"
         self.own = load_json(self.file, {})
-        self.paused, self.since, self.jobs, self.count, self.measuring = set(), {}, {}, 0, {}
-        self.outside, self.fullscreen = 0, False      # a game some other store started, and whether anything fills the screen
+        self.paused, self.since, self.seen, self.jobs, self.count, self.measuring = set(), {}, set(), {}, 0, {}
+        self.outside, self.fullscreen = 0, False      # when another store took over a game, and whether anything fills the screen
+        self.lifted, self.below, self.windows = set(), None, {}         # below: the window under Lobby. windows: those of paused games
 
     def save(self):
         save_json(self.file, self.own)
 
     # ---- the list ----
-    def list(self, desktop_games=()):
+    def list(self):
         running, out = self.running(), []
         for gid, g in self.own.items():
             out.append({"id": gid, "name": g["name"], "kind": g["kind"], "ready": True, "size": g.get("size", 0),
-                        "last": g.get("last", 0), "minutes": g.get("seconds", 0) // 60, "app": g.get("app", False),
+                        "last": g.get("last", 0), "minutes": -(-g.get("seconds", 0) // 60), "app": g.get("app", False),
                         "boost": g.get("boost", False), "fps": g.get("bench", {}).get(self.setup(g))})
-        out += self.steam.games() + list(desktop_games)
+        out += self.steam.games() + self.apps.games()
         hidden = self.prefs.get("hidden", [])
         for g in out:
             g["running"] = g["id"] in running
@@ -97,6 +102,9 @@ class Games:
         if gid.startswith("steam:"):
             code, text = self.sys.start("steam", "-silent", f"steam://rungameid/{int(gid[6:])}",
                                         env=self.perf.env(measure), extra=GAME_UNIT)
+        elif gid.startswith("app:"):
+            self.apps.open(gid[4:], extra=[f"--unit={self.unit(gid)}", *GAME_UNIT], env=self.perf.env(measure))
+            self.outside, code = time.time(), 0
         else:
             g = self.find(gid)
             if not Path(g["exe"]).exists():
@@ -124,14 +132,17 @@ class Games:
 
     # ---- running games ----
     def running(self):
-        """Every running game: {id: process id, or None for games that have their own unit}."""
+        """Every running game: {id: process id, or a list of its systemd units}."""
         found = dict(self.steam.running())
-        names = {self.unit(gid): gid for gid in self.own}
-        text = self.sys.out("systemctl", "--user", "list-units", "lobby-game-*", "--plain", "--no-legend", "--no-pager")
+        opened = [f"app:{aid}" for aid in self.prefs.get("opened", {})]
+        names = {self.unit(gid): gid for gid in (*self.own, *opened)}
+        text = self.sys.out("systemctl", "--user", "list-units", "lobby-game-*", "app-flatpak-*", "--plain", "--no-legend", "--no-pager")
         for line in text.splitlines():
-            unit = line.split()[0].removesuffix(".service") if line.split() else ""
-            if unit in names:
-                found[names[unit]] = None
+            unit = (line.split() or [""])[0]
+            flatpak = FLATPAK_UNIT.match(unit)            # these move themselves out of the unit Lobby made
+            gid = "app:" + flatpak[1].replace("\\x2d", "-") if flatpak else names.get(unit.rpartition(".")[0])
+            if gid in names.values():
+                found.setdefault(gid, []).append(unit)
         return found
 
     def tree(self, pid):
@@ -153,15 +164,20 @@ class Games:
         if gid not in running:
             self.paused.discard(gid)
             raise LobbyError("That game is not running any more")
-        if running[gid] is None:
-            self.sys.must("systemctl", "--user", unit_verb, self.unit(gid), say="The game did not respond")
+        if isinstance(running[gid], list):
+            self.sys.must("systemctl", "--user", unit_verb, *running[gid], say="The game did not respond")
         else:
             self.sys.signal(self.tree(running[gid]), sig)
 
     def pause(self, gid):
         self.control(gid, "freeze", "SIGSTOP")
         self.paused.add(gid)
+        self.windows[gid] = self.below
         return {"paused": True}
+
+    def is_paused(self, window):
+        """Whether this window belongs to a paused game, and so is only a still picture."""
+        return window is not None and window in [self.windows.get(gid) for gid in self.paused]
 
     def resume(self, gid):
         self.control(gid, "thaw", "SIGCONT")
@@ -178,10 +194,17 @@ class Games:
         """Count play time, and notice games that closed. Returns True when something changed."""
         running, changed = self.running(), False
         for gid in list(self.since):
-            if gid not in running and time.time() - self.since[gid] > 20:
+            spent = int(time.time() - self.since[gid])
+            if gid not in running and (gid in self.seen or spent > 120):      # it closed, or it never came
                 g = self.own.get(gid)
-                if g:
-                    g["seconds"] = g.get("seconds", 0) + int(time.time() - self.since[gid])
+                if g and gid in self.seen:
+                    g["seconds"] = g.get("seconds", 0) + spent
+                elif gid.startswith("app:") and gid in self.seen:
+                    if spent < 30:                             # a shortcut that only told Heroic or Lutris to start it
+                        self.outside = time.time()
+                    else:
+                        played = self.prefs.setdefault("played", {})
+                        played[gid[4:]] = played.get(gid[4:], 0) + spent
                 if gid in self.measuring:
                     r = self.perf.result(self.measuring.pop(gid))
                     if r and g:
@@ -191,17 +214,24 @@ class Games:
                     self.emit("fps", {"game": gid, "result": r})
                 self.save()
                 del self.since[gid]
+                self.seen.discard(gid)
                 self.paused.discard(gid)
                 changed = True
         for gid in running:
-            if gid not in self.since:
-                self.since[gid] = time.time()
-                changed = True
+            if gid not in self.seen:
+                self.since.setdefault(gid, time.time())
+                self.seen.add(gid)
+                self.outside, changed = 0, True                # this one can be followed
         awake = [gid for gid in running if gid not in self.paused]
-        waiting = any(time.time() - t < 20 for t in self.since.values())
+        waiting = any(gid not in self.seen for gid in self.since)
         if self.outside and not self.fullscreen and time.time() - self.outside > 90:
             self.outside = 0
-        return self.perf.game_time(bool(awake) or waiting or bool(self.outside)) or changed
+        changed = self.perf.game_time(bool(awake) or waiting or bool(self.outside)) or changed
+        units = {u for where in running.values() if isinstance(where, list) for u in where if FLATPAK_UNIT.match(u)}
+        if units - self.lifted:
+            self.perf.first(sorted(units - self.lifted))
+        self.lifted = units
+        return changed
 
     # ---- changing the library ----
     def add(self, name, exe, kind, prefix=None, folder=None):
@@ -292,7 +322,7 @@ class Games:
             raise LobbyError(f"{path.name} is a Linux package. Search for the app in Find instead")
         if kind == "store":
             self.say(j, "Installing")
-            self.sys.must("flatpak", "install", "-y", "--noninteractive", "--from", path, timeout=None, say="The install failed")
+            self.sys.slow("flatpak", "install", "-y", "--noninteractive", "--from", path, say="The install failed")
             return self.say(j, "Ready to use", "done")
         folder = self.fresh_folder(title)
         try:
@@ -314,9 +344,9 @@ class Games:
             self.say(j, "Unpacking")
             files.mkdir()
             if path.suffix.lower() == ".rar" and self.sys.which("rar"):
-                self.sys.must("rar", "x", "-y", "-p-", path, f"{files}/", timeout=None, say="Could not unpack it")
+                self.sys.slow("rar", "x", "-y", "-p-", path, f"{files}/", say="Could not unpack it")
             else:
-                self.sys.must("7z", "x", "-y", "-p", f"-o{files}", path, timeout=None, say="Could not unpack it")
+                self.sys.slow("7z", "x", "-y", "-p", f"-o{files}", path, say="Could not unpack it")
             found = installs.candidates(files, title)
             setups = [e for _, e in found if installs.looks_like_installer(e)]
             if setups and len(found) - len(setups) <= 1:

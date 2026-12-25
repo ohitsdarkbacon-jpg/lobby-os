@@ -16,13 +16,17 @@ class System:
         self.root = Path(root)
         self.home = Path(home or os.path.expanduser("~"))
 
-    def run(self, *cmd, timeout=15):
-        """Run a command and return (exit code, output). Never raises."""
-        env = {**os.environ, "LC_ALL": "C.UTF-8"}
+    def run(self, *cmd, timeout=15, quiet=False):
+        """Run a command and return (exit code, output). Never raises.
+
+        quiet is for opening apps: they keep the player's language, and do not close when Lobby does.
+        """
+        env = None if quiet else {**os.environ, "LC_ALL": "C.UTF-8"}
+        out = subprocess.DEVNULL if quiet else subprocess.PIPE
         try:
-            p = subprocess.run([str(c) for c in cmd], stdin=subprocess.DEVNULL, capture_output=True,
+            p = subprocess.run([str(c) for c in cmd], stdin=subprocess.DEVNULL, stdout=out, stderr=out,
                                text=True, errors="replace", timeout=timeout, env=env)
-            return p.returncode, p.stdout if p.returncode == 0 else (p.stderr or p.stdout)
+            return p.returncode, (p.stdout if p.returncode == 0 else (p.stderr or p.stdout)) or ""
         except FileNotFoundError:
             return 127, f"{cmd[0]} is not installed"
         except subprocess.TimeoutExpired:
@@ -38,6 +42,11 @@ class System:
             last = (text.strip().splitlines() or ["unknown error"])[-1]
             raise LobbyError(f"{say or 'That did not work'}: {last}")
         return text
+
+    def slow(self, *cmd, say=None):
+        """Long work, such as a download. It runs where a game always comes first."""
+        return self.must("systemd-run", "--user", "--pipe", "--wait", "--collect", "--quiet", "--slice=background.slice", "--", *cmd,
+                         timeout=None, say=say)
 
     def start(self, *cmd, env=None, unit=None, cwd=None, wait=False, extra=()):
         """Start a program in its own systemd unit, so it outlives the shell and can be frozen."""
