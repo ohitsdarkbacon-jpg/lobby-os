@@ -17,4 +17,6 @@ while [[ ! -e "$config/classic" ]] && (( tries < 3 )); do
     tries=$(( tries + 1 ))
     sleep 1
 done
+# Lobby's keys leave with it, so the Windows key opens the normal start menu again.
+busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting unloadScript s lobby >/dev/null 2>&1
 exec plasmashell --no-respawn
