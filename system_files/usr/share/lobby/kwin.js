@@ -1,6 +1,6 @@
 // Runs inside KWin. Tells Lobby which windows exist, and adds the keys that open Lobby from anywhere.
 function tell() {
-    const list = workspace.windowList().filter((w) => (w.normalWindow || w.dialog) && !w.deleted).map((w) => ({
+    const list = workspace.stackingOrder.filter((w) => (w.normalWindow || w.dialog) && !w.deleted).map((w) => ({
         id: String(w.internalId), name: w.caption, app: w.resourceClass, active: w.active,
         full: w.fullScreen, small: w.minimized, normal: w.normalWindow && !w.skipTaskbar,
     }));
@@ -8,6 +8,7 @@ function tell() {
 }
 function follow(w) {
     w.fullScreenChanged.connect(tell);      // not captionChanged: some games write their fps in the title many times a second
+    w.minimizedChanged.connect(tell);
 }
 function open(what) {
     return () => callDBus("org.lobby.Shell", "/org/lobby/Shell", "org.lobby.Shell", "Do", what, "");
