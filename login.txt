@@ -1,0 +1,16 @@
+[   17.200786] bazzite systemd[1]: Starting lobby-test-player.service - Make the pretend player...
+[   17.915870] bazzite bash[1834]: uid=1000(gamer) gid=1000(gamer) groups=1000(gamer),10(wheel)
+[   17.921146] bazzite systemd[1]: Finished lobby-test-player.service - Make the pretend player.
+[   19.343626] bazzite systemd[1]: Starting bazzite-hardware-setup.service - Configure Bazzite for current hardware...
+[   19.376866] bazzite bazzite-hardware-setup[2249]: Hardware setup already ran for version 93, skipping
+[   19.378154] bazzite systemd[1]: Finished bazzite-hardware-setup.service - Configure Bazzite for current hardware.
+[   19.468093] bazzite systemd[1]: Starting plasmalogin.service - Plasma Login Manager...
+[   19.501373] bazzite systemd[1]: Started plasmalogin.service - Plasma Login Manager.
+[   19.701375] bazzite plasmalogin-helper[2404]: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+                                                 Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+                                                 If this causes problems, reconfigure your locale. See the locale(1) manual
+                                                 for more information.
+[   20.123269] bazzite plasmalogin-helper[2404]: pam_unix(plasmalogin-autologin:session): session opened for user gamer(uid=1000) by gamer(uid=0)
+[   20.123281] bazzite plasmalogin-helper[2404]: pam_kwallet5(plasmalogin-autologin:session): pam_kwallet5: pam_sm_open_session
+[   20.123308] bazzite plasmalogin-helper[2404]: pam_kwallet5(plasmalogin-autologin:session): pam_kwallet5: open_session called without kwallet5_key
+[   20.138891] bazzite plasmalogin-helper[2404]: Starting Wayland user session: "/etc/plasmalogin/wayland-session" "/usr/libexec/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland"

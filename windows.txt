@@ -1,0 +1,29 @@
+[   21.432196] bazzite kwin_wayland[2811]: No backend specified, automatically choosing drm
+[   21.640114] bazzite kwin_wayland_wrapper[2811]: MESA: info: could not get caps: Function not implemented
+[   21.640114] bazzite kwin_wayland_wrapper[2811]: MESA: error: vdrm_device_connect failed
+[   21.640114] bazzite kwin_wayland_wrapper[2811]: radv/amdgpu: failed to initialize device.
+[   21.875801] bazzite kwin_wayland_wrapper[2811]: MESA: info: could not get caps: Function not implemented
+[   21.875801] bazzite kwin_wayland_wrapper[2811]: MESA: error: vdrm_device_connect failed
+[   21.875801] bazzite kwin_wayland_wrapper[2811]: radv/amdgpu: failed to initialize device.
+[   22.436146] bazzite kwin_wayland[2811]: XKB: [XKB-107] inet:442:58: unrecognized keysym "XF86ElectronicPrivacyScreenOn"
+[   22.436162] bazzite kwin_wayland[2811]: XKB: [XKB-107] inet:443:58: unrecognized keysym "XF86ElectronicPrivacyScreenOff"
+[   22.436166] bazzite kwin_wayland[2811]: XKB: [XKB-107] inet:444:58: unrecognized keysym "XF86ActionOnSelection"
+[   22.436171] bazzite kwin_wayland[2811]: XKB: [XKB-107] inet:445:58: unrecognized keysym "XF86ContextualInsert"
+[   22.436176] bazzite kwin_wayland[2811]: XKB: [XKB-107] inet:446:58: unrecognized keysym "XF86ContextualQuery"
+[   22.762596] bazzite plasma-keyboard[3186]: qtvirtualkeyboard currently is not supported at client-side, use QT_IM_MODULES=qtvirtualkeyboard at compositor-side.
+[   23.041048] bazzite kwin_wayland_wrapper[3274]: linux_dmabuf_feedback.main_device: Failed to fetch DRM device
+[   23.041048] bazzite kwin_wayland_wrapper[3274]: linux_dmabuf_feedback.tranche_target_device: Failed to fetch DRM device
+[   23.041048] bazzite kwin_wayland_wrapper[3274]: linux_dmabuf_feedback.tranche_target_device: Failed to fetch DRM device
+[   23.041048] bazzite kwin_wayland_wrapper[3274]: linux_dmabuf_feedback.tranche_target_device: Failed to fetch DRM device
+[   23.041048] bazzite kwin_wayland_wrapper[3274]: No main linux-dmabuf device advertised by compositor
+[   23.041048] bazzite kwin_wayland_wrapper[3274]: EGL setup failed, disabling glamor
+[   23.041048] bazzite kwin_wayland_wrapper[3274]: Failed to initialize glamor, falling back to sw
+[   23.176832] bazzite kwin_wayland_wrapper[3333]: The XKEYBOARD keymap compiler (xkbcomp) reports:
+[   23.176832] bazzite kwin_wayland_wrapper[3333]: > Warning:          Unsupported maximum keycode 709, clipping.
+[   23.176832] bazzite kwin_wayland_wrapper[3333]: >                   X11 cannot support keycodes above 255.
+[   23.176832] bazzite kwin_wayland_wrapper[3333]: > Warning:          Virtual modifier Hyper multiply defined
+[   23.176832] bazzite kwin_wayland_wrapper[3333]: >                   Using 0, ignoring 0
+[   23.176832] bazzite kwin_wayland_wrapper[3333]: > Warning:          Virtual modifier ScrollLock multiply defined
+[   23.176832] bazzite kwin_wayland_wrapper[3333]: >                   Using 0, ignoring 0
+[   23.178753] bazzite kwin_wayland_wrapper[3333]: Errors from xkbcomp are not fatal to the X server
+[   25.552424] bazzite plasma-keyboard[3186]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
